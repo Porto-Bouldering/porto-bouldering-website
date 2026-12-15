@@ -36,6 +36,6 @@ function write(file, W, H, hills, gap, opacity = 0.07) {
   console.log(file, "written,", built.reduce((s, r) => s + r.length, 0), "rings");
 }
 
-write("assets/contours.svg", 1600, 1000, [[250, 250, 170], [1260, 190, 140], [830, 650, 190], [150, 860, 120], [1450, 830, 150]], 42);
+write("assets/contours.svg", 1600, 1000, [[250, 250, 170], [1260, 190, 140], [830, 650, 190], [150, 860, 120], [1450, 830, 150]], 30);
 // Phones: hills spread from top to bottom so the terrain shows on the whole screen.
-write("assets/contours-portrait.svg", 800, 1600, [[190, 190, 150], [620, 450, 130], [190, 730, 150], [620, 1010, 140], [180, 1280, 140], [610, 1520, 110]], 36, 0.11);
+write("assets/contours-portrait.svg", 800, 1600, [[190, 190, 150], [620, 450, 130], [190, 730, 150], [620, 1010, 140], [180, 1280, 140], [610, 1520, 110]], 27, 0.11);
