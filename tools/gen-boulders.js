@@ -64,6 +64,36 @@ function edgeAngle(A, poly) {
   while (t>90) t-=180; while (t<=-90) t+=180;
   return t;
 }
+// Small decorative boulders: each gets its own outline (5-9 corners, uneven radii, stretched and rotated) and is dropped
+// into the biggest remaining gap (best-candidate sampling), clear of the rocks, the labels and the leader lines.
+function makeDeco(S, placed, count, seed) {
+  let s = seed; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  const [vx,vy,vw,vh] = S.vb, rocks = S.rocks.map(r=>r.pts), out = [], keep = [];
+  placed.forEach(p => { p.pts.forEach(q => keep.push(q)); for (let t=0;t<=1;t+=0.1) keep.push([p.A[0]+(p.E[0]-p.A[0])*t, p.A[1]+(p.E[1]-p.A[1])*t]); });
+  const rockDist = (c) => Math.min(...rocks.map(poly => inPoly(c, poly) ? -1 : Math.min(...poly.map((a,i)=>distSeg(c,a,poly[(i+1)%poly.length])))));
+  for (let n=0; n<count; n++) {
+    let best = null;
+    for (let tries=0; tries<400; tries++) {
+      const R = 24 + Math.pow(rnd(), 1.0) * 44, stretch = 0.65 + rnd() * 0.9, rot = rnd() * Math.PI;
+      const c = [vx + 14 + R + rnd() * (vw - 28 - 2*R), vy + 14 + R + rnd() * (vh - 28 - 2*R)], reach = R * stretch + 4;
+      const rd = rockDist(c); if (rd < reach + 26) continue;
+      let d = rd;
+      for (const k of keep) d = Math.min(d, Math.hypot(k[0]-c[0], k[1]-c[1]) - 14);
+      for (const o of out) d = Math.min(d, Math.hypot(o.c[0]-c[0], o.c[1]-c[1]) - o.R * 1.1);
+      d -= R * 1.1; if (d < 14) continue;
+      if (!best || d > best.d) best = { d, c, R, stretch, rot };
+    }
+    if (!best) break;
+    const v = 5 + Math.floor(rnd() * 5), ph = rnd() * 6.28, pts = [];
+    for (let i=0;i<v;i++) {
+      const a = ph + (i + (rnd()-0.5)*0.55) / v * Math.PI * 2, r = best.R * (0.62 + rnd() * 0.55);
+      const x = Math.cos(a) * r * best.stretch, y = Math.sin(a) * r / Math.sqrt(best.stretch);
+      pts.push([best.c[0] + x*Math.cos(best.rot) - y*Math.sin(best.rot), best.c[1] + x*Math.sin(best.rot) + y*Math.cos(best.rot)]);
+    }
+    out.push({ c: best.c, R: best.R * Math.max(1, best.stretch), pts });
+  }
+  return out.map(o => o.pts);
+}
 function place(S, labels) {
   const polys = S.rocks.map(r=>r.pts).concat(S.deco);
   const placed = [];
@@ -118,7 +148,9 @@ const all = Object.values(L);
 for (const [file, labels] of Object.entries(L)) {
   // size the label boxes for the longest text across PT/EN so both languages fit
   const merged = labels.map((l,i)=>{ const cand = all.map(a=>a[i]); const name = cand.reduce((a,b)=>b[0].length>a[0].length?b:a)[0]; const sub = cand.reduce((a,b)=>b[2].length>a[2].length?b:a)[2]; return [name, l[1], sub]; });
+  D.deco = []; M.deco = [];
   const pd = place(D, merged), pm = place(M, merged);
+  D.deco = makeDeco(D, pd, 9, 11); M.deco = makeDeco(M, pm, 7, 5);
   let s = fs.readFileSync(file, "utf8");
   const a = s.indexOf('<nav class="boulders">'), b = s.indexOf("</nav>", a) + 6;
   s = s.slice(0,a) + '<nav class="boulders">\n'+svg(D,labels,pd)+"\n"+svg(M,labels,pm)+"\n      </nav>" + s.slice(b);
