@@ -174,9 +174,8 @@ img[src$="ghost-white.png"] {
   top: 100%;
   right: 0;
   width: min(18rem, 100%);
-  background: color-mix(in srgb, var(--bg) 97%, transparent);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  background: var(--bg); /* solid: a blur nested inside the blurred header lets the page show through in some browsers */
+  z-index: 1;
   border: 1px solid var(--line);
   border-top: 0;
   border-right: 0;
