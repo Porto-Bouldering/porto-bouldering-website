@@ -594,6 +594,7 @@ body.home-page {
 body.home-page main {
   flex: 1;
   min-height: 0;
+  overflow-x: clip; /* rocks drawn outside the map frame never cause a sideways scroll */
   display: flex;
   flex-direction: column;
 }

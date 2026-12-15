@@ -4,7 +4,9 @@
 // end of their leader line, tilted along the rock face, clear of other rocks and labels. Then small decorative
 // boulders are scattered into the gaps that are left.
 const fs = require("fs");
+// outside: [x, y, size] of a few decorative rocks beyond the frame, so the group doesn't read as a rectangle.
 const D = { vb: [-20, -10, 1060, 640], cls: "d-only", id: "d", sub: 17,
+ outside: [[-115, 300, 30], [1150, 110, 26], [1125, 545, 38]],
  rocks: [
   { pts: [[60,300],[150,200],[215,175],[300,215],[375,320],[350,380],[260,365],[215,470],[120,455],[50,380]], fs: 34 },
   { pts: [[450,150],[520,85],[640,80],[700,115],[690,190],[610,215],[560,250],[485,225]], fs: 26 },
@@ -78,6 +80,16 @@ function edgeAngle(A, poly) {
 }
 // Small decorative boulders: each gets its own outline (5-9 corners, uneven radii, stretched and rotated) and is dropped
 // into the biggest remaining gap (best-candidate sampling), clear of the rocks, the labels and the leader lines.
+// One irregular outline: 5-9 corners with uneven radii, stretched and rotated.
+function pebble(c, R, stretch, rot, rnd) {
+  const v = 5 + Math.floor(rnd() * 5), ph = rnd() * 6.28, pts = [];
+  for (let i=0;i<v;i++) {
+    const a = ph + (i + (rnd()-0.5)*0.55) / v * Math.PI * 2, r = R * (0.62 + rnd() * 0.55);
+    const x = Math.cos(a) * r * stretch, y = Math.sin(a) * r / Math.sqrt(stretch);
+    pts.push([c[0] + x*Math.cos(rot) - y*Math.sin(rot), c[1] + x*Math.sin(rot) + y*Math.cos(rot)]);
+  }
+  return pts;
+}
 function makeDeco(S, placed, count, seed) {
   let s = seed; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
   const [vx,vy,vw,vh] = S.vb, rocks = S.rocks.map(r=>r.pts), out = [], keep = [];
@@ -96,13 +108,7 @@ function makeDeco(S, placed, count, seed) {
       if (!best || d > best.d) best = { d, c, R, stretch, rot };
     }
     if (!best) break;
-    const v = 5 + Math.floor(rnd() * 5), ph = rnd() * 6.28, pts = [];
-    for (let i=0;i<v;i++) {
-      const a = ph + (i + (rnd()-0.5)*0.55) / v * Math.PI * 2, r = best.R * (0.62 + rnd() * 0.55);
-      const x = Math.cos(a) * r * best.stretch, y = Math.sin(a) * r / Math.sqrt(best.stretch);
-      pts.push([best.c[0] + x*Math.cos(best.rot) - y*Math.sin(best.rot), best.c[1] + x*Math.sin(best.rot) + y*Math.cos(best.rot)]);
-    }
-    out.push({ c: best.c, R: best.R * Math.max(1, best.stretch), pts });
+    out.push({ c: best.c, R: best.R * Math.max(1, best.stretch), pts: pebble(best.c, best.R, best.stretch, best.rot, rnd) });
   }
   return out.map(o => o.pts);
 }
@@ -165,7 +171,9 @@ for (const [file, labels] of Object.entries(L)) {
   const merged = labels.map((l,i)=>{ const cand = all.map(a=>a[i]); const name = cand.reduce((a,b)=>b[0].length>a[0].length?b:a)[0]; const sub = cand.reduce((a,b)=>b[2].length>a[2].length?b:a)[2]; return [name, l[1], sub]; });
   D.deco = []; M.deco = [];
   const pd = place(D, merged), pm = place(M, merged);
-  D.deco = makeDeco(D, pd, 9, 11); M.deco = makeDeco(M, pm, 5, 5);
+  D.deco = makeDeco(D, pd, 9, 11);
+  { let s = 23; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+    D.outside.forEach(([x, y, R]) => D.deco.push(pebble([x, y], R, 0.75 + rnd() * 0.6, rnd() * Math.PI, rnd))); } M.deco = makeDeco(M, pm, 5, 5);
   let s = fs.readFileSync(file, "utf8");
   const a = s.indexOf('<nav class="boulders"'), b = s.indexOf("</nav>", a) + 6;
   s = s.slice(0,a) + '<nav class="boulders" aria-label="'+NAV_LABEL[file]+'">\n'+svg(D,labels,pd)+"\n"+svg(M,labels,pm)+"\n      </nav>" + s.slice(b);
