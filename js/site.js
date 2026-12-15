@@ -1,4 +1,27 @@
-// Shared behaviour: copy-email toast and the topos list.
+// Shared behaviour for every page. Each part only runs when its markup is on the page:
+// the header menu (all pages), the copy-email toast and contact form (contact pages), the topos list (topos pages).
+
+// Header menu (hamburger): toggle, close on Escape or an outside click.
+{
+  const header = document.querySelector(".nav");
+  const toggle = header && header.querySelector(".menu-toggle");
+  if (toggle) {
+    const setOpen = (open) => {
+      header.classList.toggle("open", open);
+      toggle.setAttribute("aria-expanded", String(open));
+    };
+    toggle.addEventListener("click", () => setOpen(!header.classList.contains("open")));
+    document.addEventListener("click", (e) => {
+      if (!header.contains(e.target)) setOpen(false);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && header.classList.contains("open")) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+  }
+}
 
 const toast = document.querySelector(".toast");
 let toastTimer;
@@ -28,6 +51,7 @@ async function copyText(text) {
   }
 }
 
+// Copy-email button: copies the address and confirms with a toast.
 document.querySelectorAll("button.email").forEach((button) => {
   button.addEventListener("click", async () => {
     await copyText(button.dataset.email);
@@ -190,27 +214,4 @@ if (toposList) {
       }
     })
     .catch(() => showMessage(errorMessage));
-}
-
-
-// Header menu (hamburger): toggle, close on Escape or an outside click.
-{
-  const header = document.querySelector(".nav");
-  const toggle = header && header.querySelector(".menu-toggle");
-  if (toggle) {
-    const setOpen = (open) => {
-      header.classList.toggle("open", open);
-      toggle.setAttribute("aria-expanded", String(open));
-    };
-    toggle.addEventListener("click", () => setOpen(!header.classList.contains("open")));
-    document.addEventListener("click", (e) => {
-      if (!header.contains(e.target)) setOpen(false);
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && header.classList.contains("open")) {
-        setOpen(false);
-        toggle.focus();
-      }
-    });
-  }
 }

@@ -1,3 +1,8 @@
+// Builds the clickable boulder map on the home pages (index.html, en/index.html).
+// Run: node tools/gen-boulders.js   It rewrites the <nav class="boulders">…</nav> block in both files.
+// Two layouts: D (desktop, landscape) and M (phones, portrait). Labels are placed automatically: centred on the
+// end of their leader line, tilted along the rock face, clear of other rocks and labels. Then small decorative
+// boulders are scattered into the gaps that are left.
 const fs = require("fs");
 const D = { vb: [-20, -10, 1060, 640], cls: "d-only", id: "d", sub: 17,
  rocks: [
@@ -7,19 +12,12 @@ const D = { vb: [-20, -10, 1060, 640], cls: "d-only", id: "d", sub: 17,
   { pts: [[420,420],[480,360],[590,350],[660,420],[640,500],[595,520],[560,570],[470,555],[405,490]], fs: 26 },
   { pts: [[730,470],[790,420],[880,415],[950,460],[930,540],[890,600],[800,590],[725,530]], fs: 24 },
  ],
- deco: [[[380,80],[425,65],[450,100],[425,140],[385,135]], [[590,290],[640,280],[665,320],[640,355],[595,345]],
-  [[170,60],[210,48],[235,78],[215,108],[178,102]],
-  [[12,150],[44,138],[62,168],[42,194],[14,186]],
-  [[20,525],[60,510],[82,545],[58,575],[24,565]],
-  [[290,545],[335,532],[362,563],[340,596],[298,590]],
-  [[985,335],[1018,324],[1038,356],[1016,384],[988,374]],
-  [[690,555],[724,545],[744,574],[722,602],[692,595]]] };
+ deco: [] };
 // Portrait: a compact, interlocking two-column layout so a phone shows the whole map with little scrolling.
 // The rocks here are only slots (bounding boxes); the shapes come from the desktop outlines below.
 // "up" lists boulders whose label should sit above the rock, so the next headline appears sooner.
-const M = { vb: [0, 0, 600, 790], par: "xMidYMin", cls: "m-only", id: "m", sub: 22, up: [2, 3], flat: [4], // flat: label beside the rock (not above/below), to save height
-   side: { 1: -1 }, // side: boulders whose label should lean left (-1) or right (1), to keep the arrows evenly split
-  
+// up: label above the rock. flat: label beside it (saves height). side: label leans left (-1) or right (1).
+const M = { vb: [0, 0, 600, 790], par: "xMidYMin", cls: "m-only", id: "m", sub: 22, up: [2, 3], flat: [4], side: { 1: -1 },
  rocks: [
   { pts: [[12,58],[232,58],[232,223],[12,223]], fs: 30 },
   { pts: [[370,150],[585,150],[585,310],[370,310]], fs: 28 },
@@ -42,6 +40,7 @@ const L = {
  "index.html": [["Missão","/sobre/",""],["Topos","/topos/",""],["Blog",0,"Brevemente"],["Galeria",0,"Brevemente"],["Contacta-nos","/contactos/",""]],
  "en/index.html": [["Mission","/en/about/",""],["Topos","/en/topos/",""],["Blog",0,"Coming soon"],["Gallery",0,"Coming soon"],["Contact us","/en/contact/",""]],
 };
+const NAV_LABEL = { "index.html": "Explora", "en/index.html": "Explore" };
 const cen = (p) => [p.reduce((s,q)=>s+q[0],0)/p.length, p.reduce((s,q)=>s+q[1],0)/p.length];
 function inPoly(pt, poly) { let c = false; for (let i=0,j=poly.length-1;i<poly.length;j=i++){ const [xi,yi]=poly[i],[xj,yj]=poly[j]; if ((yi>pt[1])!==(yj>pt[1]) && pt[0] < (xj-xi)*(pt[1]-yi)/(yj-yi)+xi) c=!c; } return c; }
 function distSeg(p,a,b){ const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy))); return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy); }
@@ -142,7 +141,6 @@ function defs(S) {
 }
 function svg(S, labels, pl) {
   const deco = S.deco.map(p=>'        <path class="deco" d="'+rounded(p,9)+'"/>').join("\n");
-  const trail = S.trail ? '        <path class="trail" d="'+S.trail+'"/>\n' : "";
   const f=(v)=>v.toFixed(0);
   const g = labels.map(([name,href,sub],i)=>{
     const r=S.rocks[i], l=pl[i];
@@ -157,7 +155,7 @@ function svg(S, labels, pl) {
      +(sub ? '\n            <text class="sub" y="'+f(r.fs*0.35+S.sub+8)+'" text-anchor="middle">'+sub+'</text>' : "")
      +'\n          </g>\n        </'+tag+'>';
   }).join("\n");
-  return '      <svg class="'+S.cls+'" viewBox="'+S.vb.join(" ")+'" preserveAspectRatio="'+(S.par||"xMidYMid")+' meet" role="group">\n'+defs(S)+trail+deco+"\n"+g+"\n      </svg>";
+  return '      <svg class="'+S.cls+'" viewBox="'+S.vb.join(" ")+'" preserveAspectRatio="'+(S.par||"xMidYMid")+' meet" role="group">\n'+defs(S)+deco+"\n"+g+"\n      </svg>";
 }
 const all = Object.values(L);
 for (const [file, labels] of Object.entries(L)) {
@@ -167,8 +165,8 @@ for (const [file, labels] of Object.entries(L)) {
   const pd = place(D, merged), pm = place(M, merged);
   D.deco = makeDeco(D, pd, 9, 11); M.deco = makeDeco(M, pm, 5, 5);
   let s = fs.readFileSync(file, "utf8");
-  const a = s.indexOf('<nav class="boulders">'), b = s.indexOf("</nav>", a) + 6;
-  s = s.slice(0,a) + '<nav class="boulders">\n'+svg(D,labels,pd)+"\n"+svg(M,labels,pm)+"\n      </nav>" + s.slice(b);
+  const a = s.indexOf('<nav class="boulders"'), b = s.indexOf("</nav>", a) + 6;
+  s = s.slice(0,a) + '<nav class="boulders" aria-label="'+NAV_LABEL[file]+'">\n'+svg(D,labels,pd)+"\n"+svg(M,labels,pm)+"\n      </nav>" + s.slice(b);
   fs.writeFileSync(file, s);
 }
 console.log("placed");

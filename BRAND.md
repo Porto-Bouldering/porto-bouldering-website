@@ -16,7 +16,7 @@ Quick reference for colours, type, imagery and voice, so new pages, posts and me
 
 | Name | Hex | Use |
 |---|---|---|
-| Castanho Raiz | `#2D1F18` | Main background (website), dark merch colour |
+| Castanho Raiz | `#2D1F18` | Dark merch colour |
 | Creme | `#F1E3C8` | Main text and prints on dark backgrounds |
 | Creme suave | `#CDB99A` | Secondary text (taglines, contacts) |
 | Preto | `#000000` | Logo and illustrations on light backgrounds |
@@ -33,12 +33,22 @@ Quick reference for colours, type, imagery and voice, so new pages, posts and me
 
 Prints on the merch colours are in Creme (`#F1E3C8`). On the sand t-shirt, prints are black.
 
-### Website background helpers
+### Identity guidelines palette
 
-| Hex | Use |
-|---|---|
-| `#3A2A20` | Soft lighter glow behind the centre content |
-| `#1F150F` | Darker edges (vignette) |
+From the official guidelines (`GUIDELINES.jpg` in the design folder): cream `#EBDCC0`, white `#FFFFFF`, near-black `#23110D`.
+
+### Website palette (current)
+
+The site is black and white. The tokens live at the top of `css/site.css`:
+
+| Token | Hex | Use |
+|---|---|---|
+| `--bg` | `#000000` | Page background |
+| `--fg` | `#FFFFFF` | Text, headings, hovered rocks |
+| `--muted` | `#A8A8A8` | Secondary text, leader lines, "coming soon" rocks |
+| `--accent` | `#D9D9D9` | Rock outlines, buttons, focus ring |
+| `--rock` | `#1C1C1C` | Fill of the clickable rocks |
+| `--deco` | `#3A3A3A` | Outlines of the small decorative rocks |
 
 ## Typography
 
@@ -72,19 +82,19 @@ Other lettering seen in the brand:
 
 - **Line art:** black ink, thick confident outlines, flat fills, very little shading. Playful and cartoonish.
 - **Recurring scenes:** the ghost at a Porto bus stop, the ghost on a boulder with a small house on top ("Ghost House"), the ghost carrying a crash pad.
-- **Topo-map style** (used as the website's background texture):
+- **Topo-map style** (the website's home page is a boulder map in this style):
   - Boulders are solid flat shapes with flat sides and rounded corners, separated by thin gaps.
   - Problems are numbered, with small arrows pointing to their start.
   - Sectors are labelled in condensed capitals (for example `SECTOR CORVO`).
   - A single curved line marks the trail or path.
-  - On dark backgrounds, draw the shapes in Creme at about 5–6% opacity so they stay a subtle texture.
+  - On dark backgrounds, keep texture subtle: the site's terrain contour lines are white at 7% (desktop) and 11% (phones).
 
 ## Voice and taglines
 
 - Short, casual, a bit cheeky. Climbing in-jokes are welcome.
 - Portuguese first; English is fine for merch slogans.
 - Taglines and phrases in use:
-  - "Feito de pedra." (website tagline)
+  - "Feito de pedra." (former website tagline; still in the home page's description)
   - "Brevemente" (coming-soon page)
   - "Que cor vais vestir?" (merch launch)
   - "Nuts for bouldering"
@@ -95,21 +105,12 @@ Other lettering seen in the brand:
 
 | File | What it is |
 |---|---|
-| `assets/boulders.svg` | Background texture for wide screens (topo-map boulders + trail) |
-| `assets/boulders-portrait.svg` | Same texture laid out for phones (portrait) |
+| `assets/logo-white.png` | Ghost + wordmark, white, shown large on the desktop home page |
+| `assets/ghost-white.png` | Ghost only, white, in the header |
+| `assets/logo-og.jpeg` | Share image for link previews (`og:image`) |
+| `assets/contours.svg`, `assets/contours-portrait.svg` | Terrain contour lines behind every page (desktop and phones) |
+| `assets/fonts/nunito-sans-latin-wght.woff2` | Nunito Sans variable font (stand-in for Avenir) |
 | `assets/favicon.ico`, `assets/favicon-16.png`, `assets/favicon-32.png` | Browser tab icons (ghost only, transparent background) |
 | `assets/apple-touch-icon.png` | Home-screen icon for iPhone/iPad (ghost on Creme `#F1E3C8`) |
 
-### CSS starter
-
-```css
-:root {
-  --castanho-raiz: #2d1f18;
-  --creme: #f1e3c8;
-  --creme-suave: #cdb99a;
-  --azul-granito: #3f5965;
-  --verde-liquen: #6d7654;
-  --font-headline: "Nunito Sans", "Avenir Next", Avenir, "Helvetica Neue", Arial, sans-serif;
-  --font-body: "Nunito Sans", "Avenir Next", Avenir, "Helvetica Neue", Arial, sans-serif;
-}
-```
+Generated files: `node tools/gen-boulders.js` rebuilds the boulder map in `index.html` and `en/index.html`; `node tools/gen-contours.js` rebuilds the two contour images.
