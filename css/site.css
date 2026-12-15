@@ -715,9 +715,25 @@ body.home-page .footer {
   fill: var(--muted);
 }
 
+/* Relief on hover: the rock turns to light stone and a dark block slides out beneath it, like a raised step. */
+.boulder .shadow {
+  fill: #262626;
+  stroke: var(--accent);
+  stroke-width: 4;
+  stroke-linejoin: round;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.25s ease;
+}
+
+a.boulder:hover .shadow,
+a.boulder:focus-visible .shadow {
+  opacity: 1;
+  transform: translate(9px, 9px);
+}
+
 a.boulder:hover .rock {
-  fill: var(--fg);
-  transform: scale(1.03);
+  fill: var(--accent);
+  transform: translate(-3px, -3px);
 }
 
 a.boulder:focus-visible .rock {

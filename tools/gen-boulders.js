@@ -155,6 +155,7 @@ function svg(S, labels, pl) {
     const tag = href ? "a" : "g";
     const attrs = href ? 'class="boulder" href="'+href+'" aria-label="'+name+'"' : 'class="boulder soon" role="img" aria-label="'+name+(sub?" ("+sub+")":"")+'"';
     return '        <'+tag+' '+attrs+' style="--i:'+i+'">\n'
+     +(href ? '          <path class="shadow" d="'+rounded(r.pts,12)+'"/>\n' : "") // relief block, shown on hover
      +'          <path class="rock" fill="url(#hatch-'+S.id+')" d="'+rounded(r.pts,12)+'"/>\n'
      +'          <path class="leader" d="M'+f(l.A[0])+','+f(l.A[1])+' L'+f(l.E[0])+','+f(l.E[1])+'"/>\n'
      +'          <circle class="dot" cx="'+f(l.A[0])+'" cy="'+f(l.A[1])+'" r="5"/>\n'
