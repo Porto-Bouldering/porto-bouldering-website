@@ -725,13 +725,15 @@ body.home-page .footer {
   transition: opacity 0.2s ease, transform 0.25s ease;
 }
 
-a.boulder:hover .shadow,
+/* Touch screens have no real hover (a tap leaves :hover stuck), so they get the relief while pressed instead:
+   :active during the touch, then .pressed (set in site.js) for the short pause before the page opens. */
+a.boulder:is(:active, .pressed) .shadow,
 a.boulder:focus-visible .shadow {
   opacity: 1;
   transform: translate(9px, 9px);
 }
 
-a.boulder:hover .rock {
+a.boulder:is(:active, .pressed) .rock {
   fill: var(--accent);
   transform: translate(-3px, -3px);
 }
@@ -741,12 +743,32 @@ a.boulder:focus-visible .rock {
   stroke-width: 8;
 }
 
-a.boulder:hover .leader {
+a.boulder:is(:active, .pressed) .leader {
   stroke: var(--fg);
 }
 
-a.boulder:hover .dot {
+a.boulder:is(:active, .pressed) .dot {
   fill: var(--fg);
+}
+
+@media (hover: hover) {
+  a.boulder:hover .shadow {
+    opacity: 1;
+    transform: translate(9px, 9px);
+  }
+
+  a.boulder:hover .rock {
+    fill: var(--accent);
+    transform: translate(-3px, -3px);
+  }
+
+  a.boulder:hover .leader {
+    stroke: var(--fg);
+  }
+
+  a.boulder:hover .dot {
+    fill: var(--fg);
+  }
 }
 
 .boulder.soon {

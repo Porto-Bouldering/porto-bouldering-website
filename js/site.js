@@ -23,6 +23,29 @@
   }
 }
 
+// Map boulders on touch screens: show the raised "pressed" look briefly before following the link,
+// so a quick tap doesn't navigate before the relief is visible. Desktop (real hover) is left alone.
+{
+  const boulders = document.querySelectorAll("a.boulder");
+  const PRESS_MS = 150;
+  const isTouch = window.matchMedia("(hover: none)");
+
+  boulders.forEach((boulder) => {
+    // iOS Safari only applies :active when the element has a touch listener.
+    boulder.addEventListener("touchstart", () => {}, { passive: true });
+    boulder.addEventListener("click", (e) => {
+      if (!isTouch.matches || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (boulder.classList.contains("pressed")) return e.preventDefault();
+      e.preventDefault();
+      boulder.classList.add("pressed");
+      setTimeout(() => (window.location.href = boulder.getAttribute("href")), PRESS_MS);
+    });
+  });
+
+  // Coming back via the browser's back button can restore the page as it was left: drop the pressed state.
+  window.addEventListener("pageshow", () => boulders.forEach((b) => b.classList.remove("pressed")));
+}
+
 const toast = document.querySelector(".toast");
 let toastTimer;
 
