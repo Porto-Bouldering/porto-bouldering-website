@@ -229,6 +229,10 @@ img[src$="ghost-white.png"] {
 }
 
 .nav .lang {
+  text-decoration: none;
+  font-weight: 700;
+  color: var(--muted);
+  transition: color 0.2s ease;
   min-height: 0;
   padding: 0.4rem 0.8rem;
   font-size: 0.85rem;
@@ -650,3 +654,8 @@ body.home-page .footer { padding-top:.75rem; padding-bottom:.75rem; }
 
 /* Phones (same breakpoint as the portrait boulder map): the nav already carries the brand, so skip the big logo. */
 @media (orientation:portrait), (max-width:600px) { .brand-block { display:none; } }
+
+.nav .lang:hover,
+.nav .lang:focus-visible {
+  color: var(--fg);
+}
