@@ -21,11 +21,11 @@ const M = { vb: [0, 0, 600, 790], par: "xMidYMin", cls: "m-only", id: "m", sub: 
    side: { 1: -1 }, // side: boulders whose label should lean left (-1) or right (1), to keep the arrows evenly split
   
  rocks: [
-  { pts: [[20,60],[240,60],[240,225],[20,225]], fs: 30 },
-  { pts: [[360,140],[580,140],[580,300],[360,300]], fs: 28 },
-  { pts: [[60,350],[260,350],[260,510],[60,510]], fs: 28 },
-  { pts: [[350,460],[570,460],[570,620],[350,620]], fs: 28 },
-  { pts: [[40,600],[240,600],[240,760],[40,760]], fs: 26 },
+  { pts: [[12,58],[232,58],[232,223],[12,223]], fs: 30 },
+  { pts: [[370,150],[585,150],[585,310],[370,310]], fs: 28 },
+  { pts: [[100,365],[290,365],[290,515],[100,515]], fs: 28 },
+  { pts: [[315,468],[530,468],[530,622],[315,622]], fs: 28 },
+  { pts: [[22,610],[222,610],[222,765],[22,765]], fs: 26 },
  ],
  deco: [] };
 // The portrait layout reuses the desktop outlines (same index = same boulder), scaled to fit the old portrait slots.
