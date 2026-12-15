@@ -17,7 +17,8 @@ const D = { vb: [-20, -10, 1060, 640], cls: "d-only", id: "d", sub: 17,
 // Portrait: a compact, interlocking two-column layout so a phone shows the whole map with little scrolling.
 // The rocks here are only slots (bounding boxes); the shapes come from the desktop outlines below.
 // "up" lists boulders whose label should sit above the rock, so the next headline appears sooner.
-const M = { vb: [0, 0, 600, 840], par: "xMidYMin", cls: "m-only", id: "m", sub: 22, up: [2],
+const M = { vb: [0, 0, 600, 840], par: "xMidYMin", cls: "m-only", id: "m", sub: 22, up: [2], side: { 1: -1, 3: -1 }, // side: boulders whose label should lean left (-1) or right (1), to keep the arrows evenly split
+  
  rocks: [
   { pts: [[20,60],[240,60],[240,225],[20,225]], fs: 30 },
   { pts: [[360,140],[580,140],[580,300],[360,300]], fs: 28 },
@@ -125,7 +126,7 @@ function place(S, labels) {
       if (bad) continue;
       let cross=false; for (let t=0.1;t<=1;t+=0.1){ const q=[A[0]+(P[0]-A[0])*t, A[1]+(P[1]-A[1])*t]; if (polys.some((poly,k)=>k!==i && near(q,poly,10))) cross=true; }
       if (cross) continue;
-      const gc=cen(S.rocks.map(q=>cen(q.pts))); const inward=((gc[0]-c[0])*d[0]+(gc[1]-c[1])*d[1])/Math.hypot(gc[0]-c[0],gc[1]-c[1]); const score = inward*25 + (S.up && S.up.includes(i) && d[1] > -0.3 ? 400 : 0) + len*0.3 + (k<0 ? 12 : 0); // against the rock face only as a last resort
+      const gc=cen(S.rocks.map(q=>cen(q.pts))); const inward=((gc[0]-c[0])*d[0]+(gc[1]-c[1])*d[1])/Math.hypot(gc[0]-c[0],gc[1]-c[1]); const score = inward*25 + (S.up && S.up.includes(i) && d[1] > -0.3 ? 400 : 0) + (S.side && S.side[i] && Math.sign(d[0]) !== S.side[i] ? 400 : 0) + len*0.3 + (k<0 ? 12 : 0); // against the rock face only as a last resort
       if (!best || score < best.score) best = {score,A,P,E:stopAtBox(A,P,ang,w,r.fs,sub?S.sub:0),ang,pts};
     }
     if (!best) { console.error("NO PLACEMENT", name, S.id); process.exit(1); }
