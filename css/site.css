@@ -701,6 +701,7 @@ body.home-page .footer {
 .boulder text {
   fill: var(--fg);
   font-weight: 900;
+  text-transform: lowercase;
   pointer-events: none;
 }
 
