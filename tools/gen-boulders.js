@@ -48,6 +48,14 @@ function stopAtBox(A, P, ang, w, fs, sub) {
   for (let i=0;i<30;i++){ const m=(lo+hi)/2; if (inside(m)) hi=m; else lo=m; }
   return [A[0]+(P[0]-A[0])*hi, A[1]+(P[1]-A[1])*hi];
 }
+// Angle (degrees, -90..90) of the rock edge nearest to point A: the label leans the way the rock face does.
+function edgeAngle(A, poly) {
+  let best=null;
+  for (let i=0;i<poly.length;i++){ const a=poly[i], b=poly[(i+1)%poly.length], dd=distSeg(A,a,b); if (!best||dd<best.dd) best={dd,a,b}; }
+  let t=Math.atan2(best.b[1]-best.a[1], best.b[0]-best.a[0])*180/Math.PI;
+  while (t>90) t-=180; while (t<=-90) t+=180;
+  return t;
+}
 function place(S, labels) {
   const polys = S.rocks.map(r=>r.pts).concat(S.deco);
   const placed = [];
@@ -55,18 +63,18 @@ function place(S, labels) {
   labels.forEach(([name,href,sub], i) => {
     const r = S.rocks[i], c = cen(r.pts);
     const w = Math.max(name.length*r.fs*0.62, sub? sub.length*(S.sub*0.6+2):0) + 10;
-    const want = i % 2 ? 9 : -9; // alternate the lean so the words don't look mechanical
     let best = null;
-    const angs = [-16,-12,-9,-6,6,9,12,16];
-    for (const len of [70,95,125,160,200,250]) for (let angD=0;angD<360;angD+=10) for (const ang of angs) {
+    for (const len of [70,95,125,160,200,250]) for (let angD=0;angD<360;angD+=10) for (const k of [1,0.75,1.3,0.55,1.6,-0.6,-1]) {
       const d=[Math.cos(angD*Math.PI/180), Math.sin(angD*Math.PI/180)];
       const A = rayHit(c, d, r.pts), P=[A[0]+d[0]*len, A[1]+d[1]*len];
+      // follow the rock face, damped so it stays a slight tilt (6 to 16 degrees, never flat)
+      const t = edgeAngle(A, r.pts), sgn = t===0 ? (i%2?1:-1) : Math.sign(t), ang = Math.sign(k)*sgn*Math.min(16, Math.max(6, Math.abs(t)*0.45*Math.abs(k)));
       const pts = textPoints(P, ang, w, r.fs, sub ? S.sub : 0);
       const bad = pts.some(p => p[0]<vx+4||p[0]>vx+vw-4||p[1]<vy+4||p[1]>vy+vh-4 || polys.some(poly=>near(p,poly,14)) || placed.some(q=>q.pts.some(z=>Math.hypot(z[0]-p[0],z[1]-p[1])<34)));
       if (bad) continue;
       let cross=false; for (let t=0.1;t<=1;t+=0.1){ const q=[A[0]+(P[0]-A[0])*t, A[1]+(P[1]-A[1])*t]; if (polys.some((poly,k)=>k!==i && near(q,poly,10))) cross=true; }
       if (cross) continue;
-      const gc=cen(S.rocks.map(q=>cen(q.pts))); const inward=((gc[0]-c[0])*d[0]+(gc[1]-c[1])*d[1])/Math.hypot(gc[0]-c[0],gc[1]-c[1]); const score = inward*25 + Math.abs(ang-want)*0.8 + len*0.12;
+      const gc=cen(S.rocks.map(q=>cen(q.pts))); const inward=((gc[0]-c[0])*d[0]+(gc[1]-c[1])*d[1])/Math.hypot(gc[0]-c[0],gc[1]-c[1]); const score = inward*25 + len*0.12 + (k<0 ? 12 : 0); // against the rock face only as a last resort
       if (!best || score < best.score) best = {score,A,P,E:stopAtBox(A,P,ang,w,r.fs,sub?S.sub:0),ang,pts};
     }
     if (!best) { console.error("NO PLACEMENT", name, S.id); process.exit(1); }
