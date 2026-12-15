@@ -192,3 +192,25 @@ if (toposList) {
     .catch(() => showMessage(errorMessage));
 }
 
+
+// Header menu (hamburger): toggle, close on Escape or an outside click.
+{
+  const header = document.querySelector(".nav");
+  const toggle = header && header.querySelector(".menu-toggle");
+  if (toggle) {
+    const setOpen = (open) => {
+      header.classList.toggle("open", open);
+      toggle.setAttribute("aria-expanded", String(open));
+    };
+    toggle.addEventListener("click", () => setOpen(!header.classList.contains("open")));
+    document.addEventListener("click", (e) => {
+      if (!header.contains(e.target)) setOpen(false);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && header.classList.contains("open")) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+  }
+}
