@@ -1,0 +1,105 @@
+@font-face { font-family: "Nunito Sans"; font-weight: 900; font-display: swap; src: url(fonts/nunito-sans-latin-900.woff2) format("woff2"); }
+@font-face { font-family: "Nunito Sans"; font-weight: 800; font-display: swap; src: url(fonts/nunito-sans-latin-800.woff2) format("woff2"); }
+
+/* Palette taken from the Ghost House poster: cream paper, dark halftone roof, near-black ink. */
+:root {
+  --paper: #ebdcc0;
+  --roof: #2f2522;
+  --ink: #23110d;
+  --sticker: #efebe4;
+  --font: "Nunito Sans", "Avenir", "Helvetica Neue", Arial, sans-serif;
+
+  /* Photo frame geometry. The roof's lower edge in the photo sits at 29.4% of its width
+     (right-hand side) and rises 0.15px per px to the right. */
+  --col: min(44vw, 600px);           /* layout anchor for the text column */
+  --w: calc(var(--col) * 1.75);       /* photo width */
+  --drop: -9rem;       /* negative: the photo starts above the page top, so the title overlaps it */
+  --tilt: 7deg;        /* rotates the roof towards horizontal */
+  --h1: clamp(2.4rem, 5.6vw, 5.4rem);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { background: var(--paper); }
+body { min-height: 100dvh; display: flex; flex-direction: column; background: var(--paper); color: var(--ink);
+  font: 800 1rem/1.5 var(--font); overflow-x: hidden; }
+a { color: inherit; }
+
+/* ---------- Stage + photo ---------- */
+.stage { position: relative; flex: 1; min-height: calc(var(--drop) + var(--w) * 1.2); overflow: hidden; }
+
+.art { position: absolute; top: var(--drop); left: calc(var(--w) * .03); width: var(--w); transform: rotate(var(--tilt)); transform-origin: 0 0; }
+.climber { position: relative; z-index: 2; display: block; width: 100%; height: auto;
+  /* fade the photo top into the flat roof so there is no seam */
+  -webkit-mask-image: linear-gradient(transparent 0, #000 22%), linear-gradient(270deg, transparent 0, #000 14%);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(transparent 0, #000 22%), linear-gradient(270deg, transparent 0, #000 14%); mask-composite: intersect; }
+
+/* Flat continuation of the photo's roof: covers the gap above the photo and runs to the right edge. */
+.roof, .roof-paper { position: absolute; left: -30vw; width: 190vw; top: -60vw;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 28.5vw), 0 100%); }
+.roof { z-index: 1; background-color: var(--roof);
+  /* faint halftone so the flat area sits closer to the printed photo */
+  background-image: radial-gradient(rgba(235, 220, 192, .07) 0.6px, transparent 1.1px);
+  background-size: 3px 3px;
+  height: calc(64.5vw + var(--w) * 0.444); }
+.roof-paper { z-index: 0; background: var(--sticker);
+  height: calc(64.5vw + var(--w) * 0.48); }
+
+/* Tape pieces holding the photo to the page. */
+.pin { position: absolute; z-index: 3; aspect-ratio: 3.2; background: center / 100% 100% no-repeat; opacity: .96; }
+/* Placed on the sticker border, mostly off the climber. */
+/* Each tape is centred on the sticker edge so half grips the photo and half the page.
+   Positions are % of the photo; tape length .2 of the photo width (= 10% each side of centre). */
+.pin-foot { background-image: url(img/tape-3.png); width: calc(var(--w) * .2); left: 11.5%; top: 94.5%; transform: rotate(-34deg); }
+.pin-side { background-image: url(img/tape-1.png); width: calc(var(--w) * .2); left: 45%; top: 59.5%; transform: rotate(84deg); } /* ~vertical once the 7deg frame tilt is added */
+
+/* ---------- Title on the roof ---------- */
+.title { position: relative; z-index: 4; color: var(--paper);
+  margin-left: calc(var(--col) * 1.12); padding: clamp(1.4rem, 3.5vh, 2.6rem) clamp(1rem, 4vw, 3rem) 0 0; }
+h1 { font-weight: 900; font-size: var(--h1); line-height: .92; text-transform: uppercase; letter-spacing: -.01em; }
+/* Ghost mascot next to the title, same height and cream as the lettering. */
+.title { display: grid; grid-template-columns: auto 1fr; column-gap: clamp(.8rem, 1.6vw, 1.4rem); align-items: center; }
+.title .ghost { grid-row: 1; font-size: var(--h1); height: 1.84em; width: auto; } /* two title lines at line-height .92 */
+.title h1 { grid-row: 1; }
+.tagline { grid-column: 2; margin-top: .7rem; font-size: clamp(.9rem, 1.5vw, 1.2rem); letter-spacing: .32em; text-transform: uppercase; }
+
+/* ---------- Vertical tape menu ---------- */
+.menu { position: relative; z-index: 4; margin: calc(var(--drop) + var(--w) * .34 - 6.5rem) 0 4rem calc(var(--col) * 1.18); }
+.menu ul { list-style: none; display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; }
+.menu li:nth-child(2n) { margin-left: clamp(2.2rem, 6vw, 5.2rem); }
+
+.tape { display: inline-block; text-decoration: none; color: var(--ink); font-weight: 900;
+  font-size: clamp(1.575rem, 2.7vw, 2.175rem); background: center / 100% 100% no-repeat;
+  /* --inh: the strip's own slant in the scan; --net: the slant we want to see. */
+  transform: rotate(calc(var(--net) - var(--inh))); transition: transform .15s; }
+.tape > span { display: block; padding: .9em 2em 1em; transform: rotate(var(--inh)); white-space: nowrap; }
+.tape em { font-style: normal; font-weight: 800; font-size: .55em; letter-spacing: .12em; text-transform: uppercase; opacity: .6; margin-left: .5em; }
+.tape.soon { color: color-mix(in srgb, var(--ink) 70%, transparent); }
+.t1 { background-image: url(img/tape-1.png); --inh: 5deg; }
+.t2 { background-image: url(img/tape-2.png); --inh: -5deg; }
+.t3 { background-image: url(img/tape-3.png); --inh: 5deg; }
+.t4 { background-image: url(img/tape-4.png); --inh: -6.6deg; }
+a.tape:hover, a.tape:focus-visible { transform: rotate(calc(var(--net) - var(--inh) + 3deg)) scale(1.06); outline: none; }
+
+
+.foot { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem clamp(1rem, 4vw, 3rem);
+  font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; border-top: 2px solid var(--ink); }
+
+/* ---------- Phone ---------- */
+@media (max-width: 760px) {
+  :root { --w: 125vw; --drop: 1rem; --tilt: 6deg; }
+  .stage { min-height: 0; }
+  .title { margin-left: 0; padding: 1.4rem 1.2rem 0; }
+  :root { --h1: 2.6rem; }
+  .tagline { font-size: .8rem; }
+  .menu { margin: calc(var(--drop) + var(--w) * 1.22 - 7rem) 0 0 1.2rem; }
+}
+
+.foot-links { display: flex; flex-wrap: wrap; gap: .3rem 1.6rem; justify-content: flex-end; }
+.foot a { text-decoration: none; border-bottom: 2px solid color-mix(in srgb, var(--ink) 30%, transparent); }
+.foot a:hover { border-color: var(--ink); }
+@media (max-width: 760px) {
+  .menu { margin-bottom: 3rem; }
+  .foot { flex-direction: column-reverse; }
+  .foot-links { flex-direction: column; justify-content: flex-start; }
+  .foot a { width: fit-content; }
+}

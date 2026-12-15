@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-PT">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Demo · três versões</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body { font-family: system-ui, sans-serif; background: #e9e6e1; color: #222; padding: 1.25rem; }
+      header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+      h1 { font-size: 1.2rem; }
+      .modes button { font: inherit; padding: 0.45rem 1rem; border: 2px solid #222; background: #fff; cursor: pointer; }
+      .modes button[aria-pressed="true"] { background: #222; color: #fff; }
+      .grid { display: flex; gap: 1.25rem; align-items: flex-start; overflow-x: auto; padding-bottom: 1rem; }
+      figure { flex: 1 1 0; min-width: 0; }
+      figcaption { display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-weight: 600; }
+      figcaption a { font-weight: 400; color: inherit; }
+      iframe { display: block; width: 100%; height: 78vh; border: 2px solid #222; background: #000; margin: 0 auto; }
+      body.phone figure { flex: none; width: 390px; }
+      body.phone iframe { height: 780px; }
+      @media (max-width: 900px) { body:not(.phone) .grid { flex-direction: column; } body:not(.phone) figure { width: 100%; } }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Porto Bouldering: comparação</h1>
+      <div class="modes">
+        <button type="button" data-mode="desktop" aria-pressed="true">Ecrã</button>
+        <button type="button" data-mode="phone" aria-pressed="false">Telemóvel</button>
+      </div>
+    </header>
+    <div class="grid">
+      <figure>
+        <figcaption>A · Castanho (marca) <a href="/?theme=brand" target="_blank">abrir ↗</a></figcaption>
+        <iframe src="/?theme=brand" title="Castanho"></iframe>
+      </figure>
+      <figure>
+        <figcaption>B · Preto <a href="/?theme=contrast" target="_blank">abrir ↗</a></figcaption>
+        <iframe src="/?theme=contrast" title="Preto"></iframe>
+      </figure>
+      <figure>
+        <figcaption>C · Anterior (pedras) <a href="/demo/old/" target="_blank">abrir ↗</a></figcaption>
+        <iframe src="/demo/old/" title="Anterior"></iframe>
+      </figure>
+    </div>
+    <script>
+      document.querySelectorAll("[data-mode]").forEach((b) =>
+        b.addEventListener("click", () => {
+          document.body.classList.toggle("phone", b.dataset.mode === "phone");
+          document.querySelectorAll("[data-mode]").forEach((x) => x.setAttribute("aria-pressed", x === b));
+        })
+      );
+    </script>
+  </body>
+</html>

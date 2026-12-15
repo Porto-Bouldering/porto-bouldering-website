@@ -1,0 +1,101 @@
+const fs = require("fs");
+const D = { vb: [-20, -10, 1060, 640], cls: "d-only", id: "d", sub: 17,
+ rocks: [
+  { pts: [[60,300],[150,200],[215,175],[300,215],[375,320],[350,380],[260,365],[215,470],[120,455],[50,380]], fs: 34 },
+  { pts: [[450,150],[520,85],[640,80],[700,115],[690,190],[610,215],[560,250],[485,225]], fs: 26 },
+  { pts: [[765,170],[850,98],[935,125],[975,210],[930,235],[880,300],[800,280],[750,230]], fs: 26 },
+  { pts: [[420,420],[480,360],[590,350],[660,420],[640,500],[595,520],[560,570],[470,555],[405,490]], fs: 26 },
+  { pts: [[730,470],[790,420],[880,415],[950,460],[930,540],[890,600],[800,590],[725,530]], fs: 24 },
+ ],
+ deco: [[[380,80],[425,65],[450,100],[425,140],[385,135]], [[590,290],[640,280],[665,320],[640,355],[595,345]]] };
+const M = { vb: [0, 0, 600, 1060], cls: "m-only", id: "m", sub: 22,
+ rocks: [
+  { pts: [[40,170],[110,105],[190,120],[255,135],[290,230],[230,265],[250,320],[140,335],[50,280]], fs: 32 },
+  { pts: [[340,330],[420,270],[500,285],[570,320],[560,400],[515,430],[520,480],[420,470],[345,420]], fs: 32 },
+  { pts: [[45,560],[120,500],[200,520],[262,560],[265,640],[215,680],[130,710],[60,660]], fs: 32 },
+  { pts: [[350,720],[420,670],[500,690],[560,730],[570,810],[500,860],[420,840],[360,790]], fs: 30 },
+  { pts: [[55,930],[140,880],[230,900],[280,960],[260,1020],[180,1040],[100,1030],[50,985]], fs: 30 },
+ ],
+ deco: [[[40,20],[100,10],[130,45],[105,80],[55,70]], [[500,1000],[560,990],[580,1030],[540,1055],[500,1040]]] };
+const L = {
+ "index.html": [["Missão","/sobre/",""],["Blog",0,"Brevemente"],["Galeria",0,"Brevemente"],["Newsletter",0,"Brevemente"],["Contacta-nos","/sobre/#contactos",""]],
+ "en/index.html": [["Mission","/en/about/",""],["Blog",0,"Coming soon"],["Gallery",0,"Coming soon"],["Newsletter",0,"Coming soon"],["Contact us","/en/about/#contacts",""]],
+};
+const cen = (p) => [p.reduce((s,q)=>s+q[0],0)/p.length, p.reduce((s,q)=>s+q[1],0)/p.length];
+function inPoly(pt, poly) { let c = false; for (let i=0,j=poly.length-1;i<poly.length;j=i++){ const [xi,yi]=poly[i],[xj,yj]=poly[j]; if ((yi>pt[1])!==(yj>pt[1]) && pt[0] < (xj-xi)*(pt[1]-yi)/(yj-yi)+xi) c=!c; } return c; }
+function distSeg(p,a,b){ const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy))); return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy); }
+function near(pt, poly, m) { if (inPoly(pt, poly)) return true; for (let i=0;i<poly.length;i++) if (distSeg(pt,poly[i],poly[(i+1)%poly.length])<m) return true; return false; }
+function rayHit(c, d, poly) {
+  let best = null;
+  for (let i=0;i<poly.length;i++){ const a=poly[i], b=poly[(i+1)%poly.length]; const ex=b[0]-a[0], ey=b[1]-a[1]; const den=d[0]*ey-d[1]*ex; if (Math.abs(den)<1e-9) continue; const t=((a[0]-c[0])*ey-(a[1]-c[1])*ex)/den, u=((a[0]-c[0])*d[1]-(a[1]-c[1])*d[0])/den; if (t>0&&u>=0&&u<=1&&(best===null||t>best)) best=t; }
+  return [c[0]+d[0]*best, c[1]+d[1]*best];
+}
+function textPoints(P, anchor, ang, w, fs, hasSub) {
+  const r = ang*Math.PI/180, ux=[Math.cos(r),Math.sin(r)], uy=[-Math.sin(r),Math.cos(r)];
+  const k = anchor==="end" ? -10 : 10, o=[P[0]+k*ux[0], P[1]+k*ux[1]];
+  const x0 = anchor==="end" ? -w : 0, x1 = anchor==="end" ? 0 : w;
+  const y0 = -fs*0.8, y1 = hasSub ? hasSub+12 : 4, pts=[];
+  for (let x=x0;x<=x1;x+=Math.max(8,(x1-x0)/14)) for (let y=y0;y<=y1;y+=10) pts.push([o[0]+ux[0]*x+uy[0]*y, o[1]+ux[1]*x+uy[1]*y]);
+  return pts;
+}
+function place(S, labels) {
+  const polys = S.rocks.map(r=>r.pts).concat(S.deco);
+  const placed = [];
+  const [vx,vy,vw,vh] = S.vb;
+  labels.forEach(([name,href,sub], i) => {
+    const r = S.rocks[i], c = cen(r.pts);
+    const w = Math.max(name.length*r.fs*0.8, sub? sub.length*(S.sub*0.66+2.8):0);
+    let best = null;
+    const angs = [-22,-12,0,12,22,-35,35,-50];
+    for (const len of [50,70,95,125]) for (let angD=0;angD<360;angD+=15) for (const ang of angs) {
+      const d=[Math.cos(angD*Math.PI/180), Math.sin(angD*Math.PI/180)];
+      const A = rayHit(c, d, r.pts), P=[A[0]+d[0]*len, A[1]+d[1]*len];
+      const anchor = d[0] >= -0.2 ? "start" : "end";
+      const pts = textPoints(P, anchor, ang, w, r.fs, sub ? S.sub : 0);
+      const bad = pts.some(p => p[0]<vx+4||p[0]>vx+vw-4||p[1]<vy+4||p[1]>vy+vh-4 || polys.some(poly=>near(p,poly,14)) || placed.some(q=>q.pts.some(z=>Math.hypot(z[0]-p[0],z[1]-p[1])<34)));
+      if (bad) continue;
+      let cross=false; for (let t=0.1;t<=1;t+=0.1){ const q=[A[0]+(P[0]-A[0])*t, A[1]+(P[1]-A[1])*t]; if (polys.some((poly,k)=>k!==i && near(q,poly,10))) cross=true; }
+      if (cross) continue;
+      const gc=cen(S.rocks.map(q=>cen(q.pts))); const inward=((gc[0]-c[0])*d[0]+(gc[1]-c[1])*d[1])/Math.hypot(gc[0]-c[0],gc[1]-c[1]); const score = inward*25 + Math.abs(ang+22)*0.6 + len*0.15 + (anchor==="start"?0:2);
+      if (!best || score < best.score) best = {score,A,P,anchor,ang,pts};
+    }
+    if (!best) { console.error("NO PLACEMENT", name); process.exit(1); }
+    placed.push(best);
+  });
+  return placed;
+}
+function rounded(pts, r) { const n=pts.length,f=(v)=>v.toFixed(1); const tw=(a,b,d)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy),t=Math.min(d,l/2)/l;return [a[0]+dx*t,a[1]+dy*t];}; let o=""; for(let i=0;i<n;i++){const v=pts[i],a=tw(v,pts[(i+n-1)%n],r),b=tw(v,pts[(i+1)%n],r);o+=(i?"L":"M")+f(a[0])+","+f(a[1])+" Q"+f(v[0])+","+f(v[1])+" "+f(b[0])+","+f(b[1])+" ";} return o+"Z"; }
+// Fine grain on the rocks so they read as stone, not flat diagrams.
+function defs(S) {
+  return '        <defs><filter id="grain-'+S.id+'" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="3" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.35 -0.1" result="g"/><feComposite in="g" in2="SourceAlpha" operator="in" result="gi"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gi"/></feMerge></filter></defs>\n';
+}
+function svg(S, labels, pl) {
+  const deco = S.deco.map(p=>'        <path class="deco" d="'+rounded(p,9)+'"/>').join("\n");
+  const trail = S.trail ? '        <path class="trail" d="'+S.trail+'"/>\n' : "";
+  const f=(v)=>v.toFixed(0);
+  const g = labels.map(([name,href,sub],i)=>{
+    const r=S.rocks[i], l=pl[i], c=cen(r.pts), dx=l.anchor==="end"?-10:10;
+    const tag = href ? "a" : "g";
+    const attrs = href ? 'class="boulder" href="'+href+'" aria-label="'+name+'"' : 'class="boulder soon" role="img" aria-label="'+name+(sub?" ("+sub+")":"")+'"';
+    return '        <'+tag+' '+attrs+' style="--i:'+i+'">\n'
+     +'          <path class="rock" filter="url(#grain-'+S.id+')" d="'+rounded(r.pts,12)+'"/>\n'
+     +'          <path class="leader" d="M'+f(l.A[0])+','+f(l.A[1])+' L'+f(l.P[0])+','+f(l.P[1])+'"/>\n'
+     +'          <circle class="dot" cx="'+f(l.A[0])+'" cy="'+f(l.A[1])+'" r="5"/>\n'
+     +'          <g transform="translate('+f(l.P[0]+dx)+' '+f(l.P[1])+') rotate('+l.ang+')">\n'
+     +'            <text class="name" text-anchor="'+l.anchor+'" font-size="'+r.fs+'">'+name+'</text>'
+     +(sub ? '\n            <text class="sub" y="'+(S.sub+8)+'" text-anchor="'+l.anchor+'">'+sub+'</text>' : "")
+     +'\n          </g>\n        </'+tag+'>';
+  }).join("\n");
+  return '      <svg class="'+S.cls+'" viewBox="'+S.vb.join(" ")+'" preserveAspectRatio="xMidYMid meet" role="group">\n'+defs(S)+trail+deco+"\n"+g+"\n      </svg>";
+}
+const all = Object.values(L);
+for (const [file, labels] of Object.entries(L)) {
+  // size the label boxes for the longest text across PT/EN so both languages fit
+  const merged = labels.map((l,i)=>{ const cand = all.map(a=>a[i]); const name = cand.reduce((a,b)=>b[0].length>a[0].length?b:a)[0]; const sub = cand.reduce((a,b)=>b[2].length>a[2].length?b:a)[2]; return [name, l[1], sub]; });
+  const pd = place(D, merged), pm = place(M, merged);
+  let s = fs.readFileSync(file, "utf8");
+  const a = s.indexOf('<nav class="boulders">'), b = s.indexOf("</nav>", a) + 6;
+  s = s.slice(0,a) + '<nav class="boulders">\n'+svg(D,labels,pd)+"\n"+svg(M,labels,pm)+"\n      </nav>" + s.slice(b);
+  fs.writeFileSync(file, s);
+}
+console.log("placed");

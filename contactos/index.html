@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-PT">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#000000" />
+    <title>Contactos · Porto Bouldering</title>
+    <meta name="description" content="Fala com o Porto Bouldering." />
+    <link rel="canonical" href="https://portobouldering.pt/contactos/" />
+    <link rel="alternate" hreflang="pt-PT" href="https://portobouldering.pt/contactos/" />
+    <link rel="alternate" hreflang="en" href="https://portobouldering.pt/en/contact/" />
+    <meta property="og:title" content="Contactos · Porto Bouldering" />
+    <meta property="og:image" content="https://portobouldering.pt/assets/logo-og.jpeg" />
+    <link rel="icon" href="/assets/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <link rel="preload" href="/assets/fonts/archivo-black-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/css/site.css" />
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="/"><img src="/assets/ghost-white.png" alt="" /><span>Porto Bouldering</span></a>
+      <ul>
+        <li><a href="/sobre/">Missão</a></li>
+        <li><a href="/topos/">Topos</a></li>
+        <li><a class="lang" href="/en/contact/" hreflang="en" lang="en" title="English">EN</a></li>
+      </ul>
+    </header>
+
+    <main class="page">
+      <h1>Contactos</h1>
+      <p class="lead">Tens uma pergunta, um bloco novo ou vontade de ajudar? Escreve-nos.</p>
+
+      <section class="section">
+        <form
+          id="contact-form"
+          class="form"
+          novalidate
+          data-access-key="YOUR_WEB3FORMS_ACCESS_KEY"
+          data-subject="[Porto Bouldering]"
+          data-required="Campo obrigatório."
+          data-invalid-email="Email inválido."
+          data-too-short="A mensagem é demasiado curta."
+          data-too-fast="Demasiado rápido. Tenta novamente."
+          data-error="Não foi possível enviar. Tenta novamente ou escreve-nos por email."
+          data-sending="A enviar…"
+          data-send="Enviar"
+        >
+          <!-- Honeypot: the form service drops submissions where this is checked. -->
+          <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp" />
+
+          <div class="field">
+            <label for="contact-name">Nome</label>
+            <input id="contact-name" name="name" type="text" autocomplete="name" />
+            <p class="field-error" id="contact-name-err"></p>
+          </div>
+          <div class="field">
+            <label for="contact-email">Email</label>
+            <input id="contact-email" name="email" type="email" autocomplete="email" />
+            <p class="field-error" id="contact-email-err"></p>
+          </div>
+          <div class="field">
+            <label for="contact-message">Mensagem</label>
+            <textarea id="contact-message" name="message" rows="6"></textarea>
+            <p class="field-error" id="contact-message-err"></p>
+          </div>
+
+          <p class="form-error" id="contact-submit-err" hidden></p>
+          <button type="submit" class="btn">Enviar</button>
+        </form>
+        <p class="form-success" id="contact-success" role="status" hidden>Mensagem enviada. Obrigado!</p>
+      </section>
+
+      <section class="section">
+        <div class="contacts">
+          <a class="contact instagram" href="https://www.instagram.com/portobouldering/" target="_blank" rel="noopener">@portobouldering</a>
+          <button type="button" class="contact email" data-email="portobouldering@gmail.com" data-copied="Email copiado" title="Copiar email">
+            portobouldering@gmail.com
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>© Porto Bouldering</span>
+      <span class="footer-end"><img src="/assets/ghost-white.png" alt="" />Feito de pedra.</span>
+      <a class="instagram" href="https://www.instagram.com/portobouldering/" target="_blank" rel="noopener">@portobouldering</a>
+    </footer>
+    <div class="toast" role="status" aria-live="polite"></div>
+    <script src="/js/site.js"></script>
+  </body>
+</html>
