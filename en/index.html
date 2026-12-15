@@ -32,32 +32,112 @@
       </ul>
     </header>
 
-    <main class="landing">
-      <section class="hero">
-        <div>
-          <h1 class="wordmark">Porto<br />Bouldering</h1>
-          <p class="tagline">Made of stone.</p>
-        </div>
-        <img class="ghost" src="/assets/ghost-white.png" alt="" />
-      </section>
-
-      <nav class="links" aria-label="Explore">
-        <ul>
-          <li><a class="row" href="/en/about/">Mission</a></li>
-          <li><a class="row" href="/en/topos/">Topos</a></li>
-          <li><span class="row soon">Blog <span class="tag">Coming soon</span></span></li>
-          <li><span class="row soon">Gallery <span class="tag">Coming soon</span></span></li>
-          <li><span class="row soon">Newsletter <span class="tag">Coming soon</span></span></li>
-          <li><a class="row" href="/en/contact/">Contact us</a></li>
-        </ul>
+    <main>
+      <section class="explore">
+        <div class="explore-inner">
+          <div class="brand-block">
+            <h1 class="visually-hidden">Porto Bouldering</h1>
+            <img src="/assets/logo-white.png" alt="Porto Bouldering" width="895" height="684" />
+            <p class="tagline">Made of stone.</p>
+          </div>
+          <nav class="boulders">
+      <svg class="d-only" viewBox="-20 -10 1060 640" preserveAspectRatio="xMidYMid meet" role="group">
+        <defs><filter id="grain-d" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="3" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.35 -0.1" result="g"/><feComposite in="g" in2="SourceAlpha" operator="in" result="gi"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gi"/></feMerge></filter></defs>
+        <path class="deco" d="M380.8,89.0 Q380.0,80.0 388.5,77.2 L416.5,67.8 Q425.0,65.0 430.2,72.3 L444.8,92.7 Q450.0,100.0 445.2,107.6 L429.8,132.4 Q425.0,140.0 416.1,138.9 L393.9,136.1 Q385.0,135.0 384.2,126.0 Z"/>
+        <path class="deco" d="M590.8,299.0 Q590.0,290.0 598.8,288.2 L631.2,281.8 Q640.0,280.0 644.8,287.6 L660.2,312.4 Q665.0,320.0 659.8,327.3 L645.2,347.7 Q640.0,355.0 631.2,353.0 L603.8,347.0 Q595.0,345.0 594.2,336.0 Z"/>
+        <a class="boulder" href="/en/about/" aria-label="Mission" style="--i:0">
+          <path class="rock" filter="url(#grain-d)" d="M58.5,311.9 Q60.0,300.0 68.0,291.1 L142.0,208.9 Q150.0,200.0 161.2,195.7 L203.8,179.3 Q215.0,175.0 225.9,180.1 L289.1,209.9 Q300.0,215.0 307.0,224.8 L368.0,310.2 Q375.0,320.0 370.4,331.1 L354.6,368.9 Q350.0,380.0 338.2,378.0 L271.8,367.0 Q260.0,365.0 255.3,376.0 L219.7,459.0 Q215.0,470.0 203.1,468.1 L131.9,456.9 Q120.0,455.0 111.8,446.2 L58.2,388.8 Q50.0,380.0 51.5,368.1 Z"/>
+          <path class="leader" d="M209,177 L209,127"/>
+          <circle class="dot" cx="209" cy="177" r="5"/>
+          <g transform="translate(219 127) rotate(-22)">
+            <text class="name" text-anchor="start" font-size="34">Mission</text>
+          </g>
+        </a>
+        <a class="boulder" href="/en/topos/" aria-label="Topos" style="--i:1">
+          <path class="rock" filter="url(#grain-d)" d="M455.1,160.9 Q450.0,150.0 458.8,141.8 L511.2,93.2 Q520.0,85.0 532.0,84.5 L628.0,80.5 Q640.0,80.0 650.4,86.0 L689.6,109.0 Q700.0,115.0 698.4,126.9 L691.6,178.1 Q690.0,190.0 678.5,193.6 L621.5,211.4 Q610.0,215.0 600.2,221.9 L569.8,243.1 Q560.0,250.0 548.6,246.2 L496.4,228.8 Q485.0,225.0 479.9,214.1 Z"/>
+          <path class="leader" d="M560,83 L542,16"/>
+          <circle class="dot" cx="560" cy="83" r="5"/>
+          <g transform="translate(532 16) rotate(-12)">
+            <text class="name" text-anchor="end" font-size="26">Topos</text>
+          </g>
+        </a>
+        <g class="boulder soon" role="img" aria-label="Blog (Coming soon)" style="--i:2">
+          <path class="rock" filter="url(#grain-d)" d="M762.1,181.6 Q765.0,170.0 774.2,162.2 L840.8,105.8 Q850.0,98.0 861.4,101.6 L923.6,121.4 Q935.0,125.0 940.1,135.9 L969.9,199.1 Q975.0,210.0 964.5,215.8 L940.5,229.2 Q930.0,235.0 922.7,244.5 L887.3,290.5 Q880.0,300.0 868.4,297.1 L811.6,282.9 Q800.0,280.0 791.5,271.5 L758.5,238.5 Q750.0,230.0 752.9,218.4 Z"/>
+          <path class="leader" d="M861,101 L861,51"/>
+          <circle class="dot" cx="861" cy="101" r="5"/>
+          <g transform="translate(871 51) rotate(-12)">
+            <text class="name" text-anchor="start" font-size="26">Blog</text>
+            <text class="sub" y="25" text-anchor="start">Coming soon</text>
+          </g>
+        </g>
+        <g class="boulder soon" role="img" aria-label="Gallery (Coming soon)" style="--i:3">
+          <path class="rock" filter="url(#grain-d)" d="M417.5,431.7 Q420.0,420.0 428.5,411.5 L471.5,368.5 Q480.0,360.0 492.0,358.9 L578.0,351.1 Q590.0,350.0 598.5,358.5 L651.5,411.5 Q660.0,420.0 657.1,431.6 L642.9,488.4 Q640.0,500.0 629.0,504.9 L606.0,515.1 Q595.0,520.0 588.1,529.8 L566.9,560.2 Q560.0,570.0 548.2,568.0 L481.8,557.0 Q470.0,555.0 461.5,546.5 L413.5,498.5 Q405.0,490.0 407.5,478.3 Z"/>
+          <path class="leader" d="M413,498 L365,511"/>
+          <circle class="dot" cx="413" cy="498" r="5"/>
+          <g transform="translate(355 511) rotate(-22)">
+            <text class="name" text-anchor="end" font-size="26">Gallery</text>
+            <text class="sub" y="25" text-anchor="end">Coming soon</text>
+          </g>
+        </g>
+        <a class="boulder" href="/en/contact/" aria-label="Contact us" style="--i:4">
+          <path class="rock" filter="url(#grain-d)" d="M729.0,482.0 Q730.0,470.0 739.2,462.3 L780.8,427.7 Q790.0,420.0 802.0,419.3 L868.0,415.7 Q880.0,415.0 890.1,421.5 L939.9,453.5 Q950.0,460.0 947.1,471.6 L932.9,528.4 Q930.0,540.0 923.3,550.0 L896.7,590.0 Q890.0,600.0 878.1,598.7 L811.9,591.3 Q800.0,590.0 790.6,582.5 L734.4,537.5 Q725.0,530.0 726.0,518.0 Z"/>
+          <path class="leader" d="M772,568 L737,603"/>
+          <circle class="dot" cx="772" cy="568" r="5"/>
+          <g transform="translate(727 603) rotate(0)">
+            <text class="name" text-anchor="end" font-size="24">Contact us</text>
+          </g>
+        </a>
+      </svg>
+      <svg class="m-only" viewBox="0 0 600 1060" preserveAspectRatio="xMidYMid meet" role="group">
+        <defs><filter id="grain-m" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="3" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.35 -0.1" result="g"/><feComposite in="g" in2="SourceAlpha" operator="in" result="gi"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gi"/></feMerge></filter></defs>
+        <path class="deco" d="M42.6,28.6 Q40.0,20.0 48.9,18.5 L91.1,11.5 Q100.0,10.0 105.9,16.8 L124.1,38.2 Q130.0,45.0 124.8,52.3 L110.2,72.7 Q105.0,80.0 96.2,78.2 L63.8,71.8 Q55.0,70.0 52.4,61.4 Z"/>
+        <path class="deco" d="M500.0,1009.0 Q500.0,1000.0 508.9,998.5 L551.1,991.5 Q560.0,990.0 564.0,998.0 L576.0,1022.0 Q580.0,1030.0 572.4,1034.8 L547.6,1050.2 Q540.0,1055.0 531.6,1051.8 L508.4,1043.2 Q500.0,1040.0 500.0,1031.0 Z"/>
+        <a class="boulder" href="/en/about/" aria-label="Mission" style="--i:0">
+          <path class="rock" filter="url(#grain-m)" d="M41.1,182.0 Q40.0,170.0 48.8,161.8 L101.2,113.2 Q110.0,105.0 121.8,107.2 L178.2,117.8 Q190.0,120.0 201.7,122.7 L243.3,132.3 Q255.0,135.0 259.1,146.3 L285.9,218.7 Q290.0,230.0 279.6,236.0 L240.4,259.0 Q230.0,265.0 234.1,276.3 L245.9,308.7 Q250.0,320.0 238.1,321.6 L151.9,333.4 Q140.0,335.0 129.8,328.7 L60.2,286.3 Q50.0,280.0 48.9,268.0 Z"/>
+          <path class="leader" d="M198,122 L211,74"/>
+          <circle class="dot" cx="198" cy="122" r="5"/>
+          <g transform="translate(221 74) rotate(-12)">
+            <text class="name" text-anchor="start" font-size="32">Mission</text>
+          </g>
+        </a>
+        <a class="boulder" href="/en/topos/" aria-label="Topos" style="--i:1">
+          <path class="rock" filter="url(#grain-m)" d="M340.7,342.0 Q340.0,330.0 349.6,322.8 L410.4,277.2 Q420.0,270.0 431.8,272.2 L488.2,282.8 Q500.0,285.0 510.7,290.4 L559.3,314.6 Q570.0,320.0 568.5,331.9 L561.5,388.1 Q560.0,400.0 550.0,406.7 L525.0,423.3 Q515.0,430.0 516.2,441.9 L518.8,468.1 Q520.0,480.0 508.1,478.8 L431.9,471.2 Q420.0,470.0 410.0,463.3 L355.0,426.7 Q345.0,420.0 344.3,408.0 Z"/>
+          <path class="leader" d="M466,279 L466,229"/>
+          <circle class="dot" cx="466" cy="279" r="5"/>
+          <g transform="translate(476 229) rotate(-22)">
+            <text class="name" text-anchor="start" font-size="32">Topos</text>
+          </g>
+        </a>
+        <g class="boulder soon" role="img" aria-label="Blog (Coming soon)" style="--i:2">
+          <path class="rock" filter="url(#grain-m)" d="M46.8,571.9 Q45.0,560.0 54.4,552.5 L110.6,507.5 Q120.0,500.0 131.6,502.9 L188.4,517.1 Q200.0,520.0 210.1,526.5 L251.9,553.5 Q262.0,560.0 262.4,572.0 L264.6,628.0 Q265.0,640.0 255.6,647.5 L224.4,672.5 Q215.0,680.0 203.7,684.0 L141.3,706.0 Q130.0,710.0 120.2,703.0 L69.8,667.0 Q60.0,660.0 58.2,648.1 Z"/>
+          <path class="leader" d="M162,699 L162,749"/>
+          <circle class="dot" cx="162" cy="699" r="5"/>
+          <g transform="translate(172 749) rotate(-22)">
+            <text class="name" text-anchor="start" font-size="32">Blog</text>
+            <text class="sub" y="30" text-anchor="start">Coming soon</text>
+          </g>
+        </g>
+        <g class="boulder soon" role="img" aria-label="Gallery (Coming soon)" style="--i:3">
+          <path class="rock" filter="url(#grain-m)" d="M351.7,731.9 Q350.0,720.0 359.8,713.0 L410.2,677.0 Q420.0,670.0 431.6,672.9 L488.4,687.1 Q500.0,690.0 510.0,696.7 L550.0,723.3 Q560.0,730.0 561.5,741.9 L568.5,798.1 Q570.0,810.0 560.2,817.0 L509.8,853.0 Q500.0,860.0 488.4,857.1 L431.6,842.9 Q420.0,840.0 410.8,832.3 L369.2,797.7 Q360.0,790.0 358.3,778.1 Z"/>
+          <path class="leader" d="M438,845 L425,893"/>
+          <circle class="dot" cx="438" cy="845" r="5"/>
+          <g transform="translate(415 893) rotate(12)">
+            <text class="name" text-anchor="end" font-size="30">Gallery</text>
+            <text class="sub" y="30" text-anchor="end">Coming soon</text>
+          </g>
+        </g>
+        <a class="boulder" href="/en/contact/" aria-label="Contact us" style="--i:4">
+          <path class="rock" filter="url(#grain-m)" d="M53.9,942.0 Q55.0,930.0 65.3,923.9 L129.7,886.1 Q140.0,880.0 151.7,882.6 L218.3,897.4 Q230.0,900.0 237.7,909.2 L272.3,950.8 Q280.0,960.0 276.2,971.4 L263.8,1008.6 Q260.0,1020.0 248.4,1022.9 L191.6,1037.1 Q180.0,1040.0 168.1,1038.5 L111.9,1031.5 Q100.0,1030.0 91.1,1022.0 L58.9,993.0 Q50.0,985.0 51.1,973.0 Z"/>
+          <path class="leader" d="M254,1021 L298,1046"/>
+          <circle class="dot" cx="254" cy="1021" r="5"/>
+          <g transform="translate(308 1046) rotate(-22)">
+            <text class="name" text-anchor="start" font-size="30">Contact us</text>
+          </g>
+        </a>
+      </svg>
       </nav>
-
-      <div class="landing-contact">
-        <a class="contact instagram" href="https://www.instagram.com/portobouldering/" target="_blank" rel="noopener">@portobouldering</a>
-        <button type="button" class="contact email" data-email="portobouldering@gmail.com" data-copied="Email copied" title="Copy email">
-          portobouldering@gmail.com
-        </button>
-      </div>
+        </div>
+      </section>
     </main>
 
     <footer class="footer">

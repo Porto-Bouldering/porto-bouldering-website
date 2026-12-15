@@ -18,8 +18,8 @@ const M = { vb: [0, 0, 600, 1060], cls: "m-only", id: "m", sub: 22,
  ],
  deco: [[[40,20],[100,10],[130,45],[105,80],[55,70]], [[500,1000],[560,990],[580,1030],[540,1055],[500,1040]]] };
 const L = {
- "index.html": [["Missão","/sobre/",""],["Blog",0,"Brevemente"],["Galeria",0,"Brevemente"],["Newsletter",0,"Brevemente"],["Contacta-nos","/sobre/#contactos",""]],
- "en/index.html": [["Mission","/en/about/",""],["Blog",0,"Coming soon"],["Gallery",0,"Coming soon"],["Newsletter",0,"Coming soon"],["Contact us","/en/about/#contacts",""]],
+ "index.html": [["Missão","/sobre/",""],["Topos","/topos/",""],["Blog",0,"Brevemente"],["Galeria",0,"Brevemente"],["Contacta-nos","/contactos/",""]],
+ "en/index.html": [["Mission","/en/about/",""],["Topos","/en/topos/",""],["Blog",0,"Coming soon"],["Gallery",0,"Coming soon"],["Contact us","/en/contact/",""]],
 };
 const cen = (p) => [p.reduce((s,q)=>s+q[0],0)/p.length, p.reduce((s,q)=>s+q[1],0)/p.length];
 function inPoly(pt, poly) { let c = false; for (let i=0,j=poly.length-1;i<poly.length;j=i++){ const [xi,yi]=poly[i],[xj,yj]=poly[j]; if ((yi>pt[1])!==(yj>pt[1]) && pt[0] < (xj-xi)*(pt[1]-yi)/(yj-yi)+xi) c=!c; } return c; }

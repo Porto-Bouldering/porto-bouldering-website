@@ -1,35 +1,4 @@
-// Shared behaviour: copy-email toast, the topos list and a temporary theme switch.
-
-// REVIEW ONLY: switch between the two colour proposals. Remove once one is chosen.
-{
-  const themes = ["brand", "contrast"];
-  const fromUrl = new URLSearchParams(location.search).get("theme");
-  // Inside a demo frame, remember the theme per frame (window.name survives navigation in that frame);
-  // otherwise frames would overwrite each other through the shared localStorage.
-  const inFrame = window.self !== window.top;
-  const load = () => (inFrame ? window.name.replace(/^theme:/, "") : localStorage.getItem("theme"));
-  const store = (name) => (inFrame ? (window.name = "theme:" + name) : localStorage.setItem("theme", name));
-  const saved = themes.includes(fromUrl) ? fromUrl : load();
-  const button = document.createElement("button");
-  const apply = (name) => {
-    document.documentElement.dataset.theme = name;
-    store(name);
-    // Carry the theme in every internal link so it can never be lost or mixed up between pages/frames.
-    document.querySelectorAll('a[href^="/"]').forEach((a) => {
-      const url = new URL(a.getAttribute("href"), location.origin);
-      url.searchParams.set("theme", name);
-      a.setAttribute("href", url.pathname + url.search + url.hash);
-    });
-    button.textContent = "Tema: " + (name === "brand" ? "Marca" : "Contraste");
-  };
-  button.type = "button";
-  button.className = "theme-switch";
-  button.addEventListener("click", () => {
-    apply(document.documentElement.dataset.theme === "brand" ? "contrast" : "brand");
-  });
-  if (window.self === window.top) document.body.appendChild(button); // hidden inside the demo frames
-  apply(themes.includes(saved) ? saved : "brand");
-}
+// Shared behaviour: copy-email toast and the topos list.
 
 const toast = document.querySelector(".toast");
 let toastTimer;
