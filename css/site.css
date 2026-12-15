@@ -667,6 +667,7 @@ body.home-page .footer {
 .boulder {
   cursor: pointer;
   outline: none;
+  -webkit-tap-highlight-color: transparent; /* the pressed relief is the tap feedback; no browser box */
   animation: settle 0.6s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
   animation-delay: calc(var(--i) * 90ms);
 }
