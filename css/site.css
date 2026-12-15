@@ -765,7 +765,53 @@ a.boulder:hover .dot {
   }
 }
 
+/* ---------- Splash (home pages, once per session) ---------- */
+
+/* Small logo on black for 1.5 s in total: it fades in, holds, then the whole screen fades away. */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  animation: splash-out 0.4s ease 1.1s forwards;
+}
+
+.splash img {
+  width: min(9rem, 38vw);
+  height: auto;
+  animation: splash-in 0.5s ease both;
+}
+
+@keyframes splash-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+@keyframes splash-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+.no-splash .splash {
+  display: none;
+}
+
+/* While the splash plays, hold the boulders' drop-in animation until it has gone. */
+.splash-on .boulder {
+  animation-delay: calc(1.4s + var(--i) * 90ms);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  /* Animations are off here, so the splash would never fade: skip it. */
+  .splash {
+    display: none;
+  }
   *,
   *::before,
   *::after {
