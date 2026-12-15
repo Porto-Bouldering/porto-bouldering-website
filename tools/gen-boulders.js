@@ -16,7 +16,7 @@ const M = { vb: [0, 0, 600, 1060], cls: "m-only", id: "m", sub: 22,
   { pts: [[350,720],[420,670],[500,690],[560,730],[570,810],[500,860],[420,840],[360,790]], fs: 30 },
   { pts: [[55,930],[140,880],[230,900],[280,960],[260,1020],[180,1040],[100,1030],[50,985]], fs: 30 },
  ],
- deco: [[[40,20],[100,10],[130,45],[105,80],[55,70]], [[500,1000],[560,990],[580,1030],[540,1055],[500,1040]]] };
+ deco: [[[40,20],[100,10],[130,45],[105,80],[55,70]], [[505,545],[550,535],[575,568],[552,600],[510,592]]] };
 const L = {
  "index.html": [["Missão","/sobre/",""],["Topos","/topos/",""],["Blog",0,"Brevemente"],["Galeria",0,"Brevemente"],["Contacta-nos","/contactos/",""]],
  "en/index.html": [["Mission","/en/about/",""],["Topos","/en/topos/",""],["Blog",0,"Coming soon"],["Gallery",0,"Coming soon"],["Contact us","/en/contact/",""]],
@@ -30,13 +30,23 @@ function rayHit(c, d, poly) {
   for (let i=0;i<poly.length;i++){ const a=poly[i], b=poly[(i+1)%poly.length]; const ex=b[0]-a[0], ey=b[1]-a[1]; const den=d[0]*ey-d[1]*ex; if (Math.abs(den)<1e-9) continue; const t=((a[0]-c[0])*ey-(a[1]-c[1])*ex)/den, u=((a[0]-c[0])*d[1]-(a[1]-c[1])*d[0])/den; if (t>0&&u>=0&&u<=1&&(best===null||t>best)) best=t; }
   return [c[0]+d[0]*best, c[1]+d[1]*best];
 }
-function textPoints(P, anchor, ang, w, fs, hasSub) {
+// The word is centred on P and tilted a little. Local box: x in [-w/2,w/2], y in [top,bot] (name is centred on y=0).
+function box(w, fs, sub) { return { hw: w/2, top: -fs*0.55, bot: sub ? fs*0.35 + sub + 16 : fs*0.55 }; }
+function textPoints(P, ang, w, fs, sub) {
   const r = ang*Math.PI/180, ux=[Math.cos(r),Math.sin(r)], uy=[-Math.sin(r),Math.cos(r)];
-  const k = anchor==="end" ? -10 : 10, o=[P[0]+k*ux[0], P[1]+k*ux[1]];
-  const x0 = anchor==="end" ? -w : 0, x1 = anchor==="end" ? 0 : w;
-  const y0 = -fs*0.8, y1 = hasSub ? hasSub+12 : 4, pts=[];
-  for (let x=x0;x<=x1;x+=Math.max(8,(x1-x0)/14)) for (let y=y0;y<=y1;y+=10) pts.push([o[0]+ux[0]*x+uy[0]*y, o[1]+ux[1]*x+uy[1]*y]);
+  const B = box(w, fs, sub), pts=[];
+  for (let x=-B.hw;x<=B.hw;x+=Math.max(8,w/14)) for (let y=B.top;y<=B.bot;y+=10) pts.push([P[0]+ux[0]*x+uy[0]*y, P[1]+ux[1]*x+uy[1]*y]);
   return pts;
+}
+// Where the leader (A -> P) meets the label box, so the line runs up to the middle of the word and stops at its edge.
+function stopAtBox(A, P, ang, w, fs, sub) {
+  const r = -ang*Math.PI/180, loc=(q)=>{ const dx=q[0]-P[0], dy=q[1]-P[1]; return [dx*Math.cos(r)-dy*Math.sin(r), dx*Math.sin(r)+dy*Math.cos(r)]; };
+  const B = box(w, fs, sub), pad = 7, a = loc(A);
+  let lo=0, hi=1; // point = A + t*(P-A); find the first t where the point is inside the padded box
+  const inside=(t)=>{ const x=a[0]*(1-t), y=a[1]*(1-t); return Math.abs(x)<=B.hw+pad && y>=B.top-pad && y<=B.bot+pad; };
+  if (inside(0)) return A;
+  for (let i=0;i<30;i++){ const m=(lo+hi)/2; if (inside(m)) hi=m; else lo=m; }
+  return [A[0]+(P[0]-A[0])*hi, A[1]+(P[1]-A[1])*hi];
 }
 function place(S, labels) {
   const polys = S.rocks.map(r=>r.pts).concat(S.deco);
@@ -44,22 +54,22 @@ function place(S, labels) {
   const [vx,vy,vw,vh] = S.vb;
   labels.forEach(([name,href,sub], i) => {
     const r = S.rocks[i], c = cen(r.pts);
-    const w = Math.max(name.length*r.fs*0.8, sub? sub.length*(S.sub*0.66+2.8):0);
+    const w = Math.max(name.length*r.fs*0.62, sub? sub.length*(S.sub*0.6+2):0) + 10;
+    const want = i % 2 ? 9 : -9; // alternate the lean so the words don't look mechanical
     let best = null;
-    const angs = [-22,-12,0,12,22,-35,35,-50];
-    for (const len of [50,70,95,125]) for (let angD=0;angD<360;angD+=15) for (const ang of angs) {
+    const angs = [-16,-12,-9,-6,6,9,12,16];
+    for (const len of [70,95,125,160,200,250]) for (let angD=0;angD<360;angD+=10) for (const ang of angs) {
       const d=[Math.cos(angD*Math.PI/180), Math.sin(angD*Math.PI/180)];
       const A = rayHit(c, d, r.pts), P=[A[0]+d[0]*len, A[1]+d[1]*len];
-      const anchor = d[0] >= -0.2 ? "start" : "end";
-      const pts = textPoints(P, anchor, ang, w, r.fs, sub ? S.sub : 0);
+      const pts = textPoints(P, ang, w, r.fs, sub ? S.sub : 0);
       const bad = pts.some(p => p[0]<vx+4||p[0]>vx+vw-4||p[1]<vy+4||p[1]>vy+vh-4 || polys.some(poly=>near(p,poly,14)) || placed.some(q=>q.pts.some(z=>Math.hypot(z[0]-p[0],z[1]-p[1])<34)));
       if (bad) continue;
       let cross=false; for (let t=0.1;t<=1;t+=0.1){ const q=[A[0]+(P[0]-A[0])*t, A[1]+(P[1]-A[1])*t]; if (polys.some((poly,k)=>k!==i && near(q,poly,10))) cross=true; }
       if (cross) continue;
-      const gc=cen(S.rocks.map(q=>cen(q.pts))); const inward=((gc[0]-c[0])*d[0]+(gc[1]-c[1])*d[1])/Math.hypot(gc[0]-c[0],gc[1]-c[1]); const score = inward*25 + Math.abs(ang+22)*0.6 + len*0.15 + (anchor==="start"?0:2);
-      if (!best || score < best.score) best = {score,A,P,anchor,ang,pts};
+      const gc=cen(S.rocks.map(q=>cen(q.pts))); const inward=((gc[0]-c[0])*d[0]+(gc[1]-c[1])*d[1])/Math.hypot(gc[0]-c[0],gc[1]-c[1]); const score = inward*25 + Math.abs(ang-want)*0.8 + len*0.12;
+      if (!best || score < best.score) best = {score,A,P,E:stopAtBox(A,P,ang,w,r.fs,sub?S.sub:0),ang,pts};
     }
-    if (!best) { console.error("NO PLACEMENT", name); process.exit(1); }
+    if (!best) { console.error("NO PLACEMENT", name, S.id); process.exit(1); }
     placed.push(best);
   });
   return placed;
@@ -74,16 +84,16 @@ function svg(S, labels, pl) {
   const trail = S.trail ? '        <path class="trail" d="'+S.trail+'"/>\n' : "";
   const f=(v)=>v.toFixed(0);
   const g = labels.map(([name,href,sub],i)=>{
-    const r=S.rocks[i], l=pl[i], c=cen(r.pts), dx=l.anchor==="end"?-10:10;
+    const r=S.rocks[i], l=pl[i];
     const tag = href ? "a" : "g";
     const attrs = href ? 'class="boulder" href="'+href+'" aria-label="'+name+'"' : 'class="boulder soon" role="img" aria-label="'+name+(sub?" ("+sub+")":"")+'"';
     return '        <'+tag+' '+attrs+' style="--i:'+i+'">\n'
      +'          <path class="rock" filter="url(#grain-'+S.id+')" d="'+rounded(r.pts,12)+'"/>\n'
-     +'          <path class="leader" d="M'+f(l.A[0])+','+f(l.A[1])+' L'+f(l.P[0])+','+f(l.P[1])+'"/>\n'
+     +'          <path class="leader" d="M'+f(l.A[0])+','+f(l.A[1])+' L'+f(l.E[0])+','+f(l.E[1])+'"/>\n'
      +'          <circle class="dot" cx="'+f(l.A[0])+'" cy="'+f(l.A[1])+'" r="5"/>\n'
-     +'          <g transform="translate('+f(l.P[0]+dx)+' '+f(l.P[1])+') rotate('+l.ang+')">\n'
-     +'            <text class="name" text-anchor="'+l.anchor+'" font-size="'+r.fs+'">'+name+'</text>'
-     +(sub ? '\n            <text class="sub" y="'+(S.sub+8)+'" text-anchor="'+l.anchor+'">'+sub+'</text>' : "")
+     +'          <g transform="translate('+f(l.P[0])+' '+f(l.P[1])+') rotate('+l.ang+')">\n'
+     +'            <text class="name" text-anchor="middle" y="'+f(r.fs*0.35)+'" font-size="'+r.fs+'">'+name+'</text>'
+     +(sub ? '\n            <text class="sub" y="'+f(r.fs*0.35+S.sub+8)+'" text-anchor="middle">'+sub+'</text>' : "")
      +'\n          </g>\n        </'+tag+'>';
   }).join("\n");
   return '      <svg class="'+S.cls+'" viewBox="'+S.vb.join(" ")+'" preserveAspectRatio="xMidYMid meet" role="group">\n'+defs(S)+trail+deco+"\n"+g+"\n      </svg>";

@@ -46,7 +46,6 @@ body {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: var(--bg);
   color: var(--fg);
   font-family: var(--font-body);
   font-weight: 600;
