@@ -56,7 +56,7 @@ Official brand fonts (from the identity guidelines): **Avenir Black** for headli
 
 | Role | Brand font | Web stand-in | Notes |
 |---|---|---|---|
-| Headlines | Avenir Black | **Nunito Sans** 900 | Sentence case (no all-caps), tight letter-spacing (`-0.01em`). The wordmark stays in capitals. |
+| Headlines | Avenir Black | **Nunito Sans** 900 | Uppercase, tight letter-spacing (`-0.01em`). |
 | Body, labels | Avenir Next Bold | **Nunito Sans** 600–700 | Labels: uppercase with wide letter-spacing (`0.12em`–`0.35em`). |
 | Ghost House | Trattatello | none | Print and illustration only, capitals only. |
 | Fallbacks | | `"Avenir Next", Avenir, "Helvetica Neue", Arial, sans-serif` | Used if the web font fails to load. |
