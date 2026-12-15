@@ -452,21 +452,10 @@ button.email:focus-visible,
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 0.25rem 1.5rem;
   font-size: 0.9rem;
   color: var(--muted);
-}
-
-.footer-end {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.footer-end img {
-  height: 1.6rem;
-  width: auto;
 }
 
 .footer .instagram {
