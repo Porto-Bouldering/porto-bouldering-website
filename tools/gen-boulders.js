@@ -17,13 +17,13 @@ const D = { vb: [-20, -10, 1060, 640], cls: "d-only", id: "d", sub: 17,
 // Portrait: a compact, interlocking two-column layout so a phone shows the whole map with little scrolling.
 // The rocks here are only slots (bounding boxes); the shapes come from the desktop outlines below.
 // "up" lists boulders whose label should sit above the rock, so the next headline appears sooner.
-const M = { vb: [0, 0, 600, 800], cls: "m-only", id: "m", sub: 22, up: [2],
+const M = { vb: [0, 0, 600, 840], par: "xMidYMin", cls: "m-only", id: "m", sub: 22, up: [2],
  rocks: [
-  { pts: [[20,70],[240,70],[240,235],[20,235]], fs: 30 },
-  { pts: [[360,150],[580,150],[580,310],[360,310]], fs: 28 },
-  { pts: [[60,335],[260,335],[260,495],[60,495]], fs: 28 },
-  { pts: [[350,430],[570,430],[570,590],[350,590]], fs: 28 },
-  { pts: [[40,560],[240,560],[240,720],[40,720]], fs: 26 },
+  { pts: [[20,60],[240,60],[240,225],[20,225]], fs: 30 },
+  { pts: [[360,140],[580,140],[580,300],[360,300]], fs: 28 },
+  { pts: [[60,350],[260,350],[260,510],[60,510]], fs: 28 },
+  { pts: [[350,460],[570,460],[570,620],[350,620]], fs: 28 },
+  { pts: [[40,600],[240,600],[240,760],[40,760]], fs: 26 },
  ],
  deco: [] };
 // The portrait layout reuses the desktop outlines (same index = same boulder), scaled to fit the old portrait slots.
@@ -155,7 +155,7 @@ function svg(S, labels, pl) {
      +(sub ? '\n            <text class="sub" y="'+f(r.fs*0.35+S.sub+8)+'" text-anchor="middle">'+sub+'</text>' : "")
      +'\n          </g>\n        </'+tag+'>';
   }).join("\n");
-  return '      <svg class="'+S.cls+'" viewBox="'+S.vb.join(" ")+'" preserveAspectRatio="xMidYMid meet" role="group">\n'+defs(S)+trail+deco+"\n"+g+"\n      </svg>";
+  return '      <svg class="'+S.cls+'" viewBox="'+S.vb.join(" ")+'" preserveAspectRatio="'+(S.par||"xMidYMid")+' meet" role="group">\n'+defs(S)+trail+deco+"\n"+g+"\n      </svg>";
 }
 const all = Object.values(L);
 for (const [file, labels] of Object.entries(L)) {
