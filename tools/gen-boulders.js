@@ -25,6 +25,16 @@ const M = { vb: [0, 0, 600, 1060], cls: "m-only", id: "m", sub: 22,
  deco: [[[40,20],[100,10],[130,45],[105,80],[55,70]], [[505,545],[550,535],[575,568],[552,600],[510,592]],
   [[430,40],[478,28],[508,62],[486,96],[440,90]],
   [[282,415],[318,402],[338,436],[318,466],[284,458]]] };
+// The portrait layout reuses the desktop outlines (same index = same boulder), scaled to fit the old portrait slots.
+{
+  const bb = (pts) => { const xs=pts.map(p=>p[0]), ys=pts.map(p=>p[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
+  M.rocks.forEach((r, i) => {
+    const src = bb(D.rocks[i].pts), slot = bb(r.pts);
+    const k = Math.min((slot[2]-slot[0])/(src[2]-src[0]), (slot[3]-slot[1])/(src[3]-src[1]));
+    const cs = [(src[0]+src[2])/2, (src[1]+src[3])/2], cd = [(slot[0]+slot[2])/2, (slot[1]+slot[3])/2];
+    r.pts = D.rocks[i].pts.map(p => [cd[0] + (p[0]-cs[0])*k, cd[1] + (p[1]-cs[1])*k]);
+  });
+}
 const L = {
  "index.html": [["Missão","/sobre/",""],["Topos","/topos/",""],["Blog",0,"Brevemente"],["Galeria",0,"Brevemente"],["Contacta-nos","/contactos/",""]],
  "en/index.html": [["Mission","/en/about/",""],["Topos","/en/topos/",""],["Blog",0,"Coming soon"],["Gallery",0,"Coming soon"],["Contact us","/en/contact/",""]],
@@ -96,9 +106,11 @@ function makeDeco(S, placed, count, seed) {
 }
 function place(S, labels) {
   const polys = S.rocks.map(r=>r.pts).concat(S.deco);
-  const placed = [];
+  const placed = [], done = [];
   const [vx,vy,vw,vh] = S.vb;
-  labels.forEach(([name,href,sub], i) => {
+  // widest labels first: they have the fewest places they fit
+  const order = labels.map((l,i)=>i).sort((a,b)=>Math.max(labels[b][0].length*S.rocks[b].fs, 0) - Math.max(labels[a][0].length*S.rocks[a].fs, 0));
+  order.forEach((i) => { const [name,href,sub] = labels[i];
     const r = S.rocks[i], c = cen(r.pts);
     const w = Math.max(name.length*r.fs*0.62, sub? sub.length*(S.sub*0.6+2):0) + 10;
     let best = null;
@@ -108,15 +120,15 @@ function place(S, labels) {
       // follow the rock face, damped so it stays a slight tilt (6 to 16 degrees, never flat)
       const t = edgeAngle(A, r.pts), sgn = t===0 ? (i%2?1:-1) : Math.sign(t), ang = Math.sign(k)*sgn*Math.min(16, Math.max(6, Math.abs(t)*0.45*Math.abs(k)));
       const pts = textPoints(P, ang, w, r.fs, sub ? S.sub : 0);
-      const bad = pts.some(p => p[0]<vx+4||p[0]>vx+vw-4||p[1]<vy+4||p[1]>vy+vh-4 || polys.some(poly=>near(p,poly,14)) || placed.some(q=>q.pts.some(z=>Math.hypot(z[0]-p[0],z[1]-p[1])<34)));
+      const bad = pts.some(p => p[0]<vx+4||p[0]>vx+vw-4||p[1]<vy+4||p[1]>vy+vh-4 || polys.some(poly=>near(p,poly,14)) || done.some(q=>q.pts.some(z=>Math.hypot(z[0]-p[0],z[1]-p[1])<34)));
       if (bad) continue;
       let cross=false; for (let t=0.1;t<=1;t+=0.1){ const q=[A[0]+(P[0]-A[0])*t, A[1]+(P[1]-A[1])*t]; if (polys.some((poly,k)=>k!==i && near(q,poly,10))) cross=true; }
       if (cross) continue;
-      const gc=cen(S.rocks.map(q=>cen(q.pts))); const inward=((gc[0]-c[0])*d[0]+(gc[1]-c[1])*d[1])/Math.hypot(gc[0]-c[0],gc[1]-c[1]); const score = inward*25 + len*0.12 + (k<0 ? 12 : 0); // against the rock face only as a last resort
+      const gc=cen(S.rocks.map(q=>cen(q.pts))); const inward=((gc[0]-c[0])*d[0]+(gc[1]-c[1])*d[1])/Math.hypot(gc[0]-c[0],gc[1]-c[1]); const score = inward*25 + len*0.3 + (k<0 ? 12 : 0); // against the rock face only as a last resort
       if (!best || score < best.score) best = {score,A,P,E:stopAtBox(A,P,ang,w,r.fs,sub?S.sub:0),ang,pts};
     }
     if (!best) { console.error("NO PLACEMENT", name, S.id); process.exit(1); }
-    placed.push(best);
+    placed[i] = best; done.push(best);
   });
   return placed;
 }
