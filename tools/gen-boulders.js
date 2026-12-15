@@ -14,17 +14,18 @@ const D = { vb: [-20, -10, 1060, 640], cls: "d-only", id: "d", sub: 17,
   [[290,545],[335,532],[362,563],[340,596],[298,590]],
   [[985,335],[1018,324],[1038,356],[1016,384],[988,374]],
   [[690,555],[724,545],[744,574],[722,602],[692,595]]] };
-const M = { vb: [0, 0, 600, 1060], cls: "m-only", id: "m", sub: 22,
+// Portrait: a compact, interlocking two-column layout so a phone shows the whole map with little scrolling.
+// The rocks here are only slots (bounding boxes); the shapes come from the desktop outlines below.
+// "up" lists boulders whose label should sit above the rock, so the next headline appears sooner.
+const M = { vb: [0, 0, 600, 800], cls: "m-only", id: "m", sub: 22, up: [2],
  rocks: [
-  { pts: [[40,170],[110,105],[190,120],[255,135],[290,230],[230,265],[250,320],[140,335],[50,280]], fs: 32 },
-  { pts: [[340,330],[420,270],[500,285],[570,320],[560,400],[515,430],[520,480],[420,470],[345,420]], fs: 32 },
-  { pts: [[45,560],[120,500],[200,520],[262,560],[265,640],[215,680],[130,710],[60,660]], fs: 32 },
-  { pts: [[350,720],[420,670],[500,690],[560,730],[570,810],[500,860],[420,840],[360,790]], fs: 30 },
-  { pts: [[55,930],[140,880],[230,900],[280,960],[260,1020],[180,1040],[100,1030],[50,985]], fs: 30 },
+  { pts: [[20,70],[240,70],[240,235],[20,235]], fs: 30 },
+  { pts: [[360,150],[580,150],[580,310],[360,310]], fs: 28 },
+  { pts: [[60,335],[260,335],[260,495],[60,495]], fs: 28 },
+  { pts: [[350,430],[570,430],[570,590],[350,590]], fs: 28 },
+  { pts: [[40,560],[240,560],[240,720],[40,720]], fs: 26 },
  ],
- deco: [[[40,20],[100,10],[130,45],[105,80],[55,70]], [[505,545],[550,535],[575,568],[552,600],[510,592]],
-  [[430,40],[478,28],[508,62],[486,96],[440,90]],
-  [[282,415],[318,402],[338,436],[318,466],[284,458]]] };
+ deco: [] };
 // The portrait layout reuses the desktop outlines (same index = same boulder), scaled to fit the old portrait slots.
 {
   const bb = (pts) => { const xs=pts.map(p=>p[0]), ys=pts.map(p=>p[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
@@ -124,7 +125,7 @@ function place(S, labels) {
       if (bad) continue;
       let cross=false; for (let t=0.1;t<=1;t+=0.1){ const q=[A[0]+(P[0]-A[0])*t, A[1]+(P[1]-A[1])*t]; if (polys.some((poly,k)=>k!==i && near(q,poly,10))) cross=true; }
       if (cross) continue;
-      const gc=cen(S.rocks.map(q=>cen(q.pts))); const inward=((gc[0]-c[0])*d[0]+(gc[1]-c[1])*d[1])/Math.hypot(gc[0]-c[0],gc[1]-c[1]); const score = inward*25 + len*0.3 + (k<0 ? 12 : 0); // against the rock face only as a last resort
+      const gc=cen(S.rocks.map(q=>cen(q.pts))); const inward=((gc[0]-c[0])*d[0]+(gc[1]-c[1])*d[1])/Math.hypot(gc[0]-c[0],gc[1]-c[1]); const score = inward*25 + (S.up && S.up.includes(i) && d[1] > -0.3 ? 400 : 0) + len*0.3 + (k<0 ? 12 : 0); // against the rock face only as a last resort
       if (!best || score < best.score) best = {score,A,P,E:stopAtBox(A,P,ang,w,r.fs,sub?S.sub:0),ang,pts};
     }
     if (!best) { console.error("NO PLACEMENT", name, S.id); process.exit(1); }
@@ -162,7 +163,7 @@ for (const [file, labels] of Object.entries(L)) {
   const merged = labels.map((l,i)=>{ const cand = all.map(a=>a[i]); const name = cand.reduce((a,b)=>b[0].length>a[0].length?b:a)[0]; const sub = cand.reduce((a,b)=>b[2].length>a[2].length?b:a)[2]; return [name, l[1], sub]; });
   D.deco = []; M.deco = [];
   const pd = place(D, merged), pm = place(M, merged);
-  D.deco = makeDeco(D, pd, 9, 11); M.deco = makeDeco(M, pm, 7, 5);
+  D.deco = makeDeco(D, pd, 9, 11); M.deco = makeDeco(M, pm, 5, 5);
   let s = fs.readFileSync(file, "utf8");
   const a = s.indexOf('<nav class="boulders">'), b = s.indexOf("</nav>", a) + 6;
   s = s.slice(0,a) + '<nav class="boulders">\n'+svg(D,labels,pd)+"\n"+svg(M,labels,pm)+"\n      </nav>" + s.slice(b);
