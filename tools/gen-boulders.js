@@ -9,12 +9,20 @@ const D = { vb: [-20, -10, 1060, 640], cls: "d-only", id: "d", sub: 17,
  outside: [[-115, 300, 30], [760, -55, 26], [995, 630, 28]], // left; above topos and blog; diagonal below contact
  rocks: [
   { pts: [[60,300],[150,200],[215,175],[300,215],[375,320],[350,380],[260,365],[215,470],[120,455],[50,380]], fs: 34 },
-  { pts: [[450,150],[520,85],[640,80],[700,115],[690,190],[610,215],[560,250],[485,225]], fs: 26 },
-  { pts: [[765,170],[850,98],[935,125],[975,210],[930,235],[880,300],[800,280],[750,230]], fs: 26 },
-  { pts: [[420,420],[480,360],[590,350],[660,420],[640,500],[595,520],[560,570],[470,555],[405,490]], fs: 26 },
+  { pts: [[450,150],[520,85],[640,80],[700,115],[690,190],[610,215],[560,250],[485,225]], fs: 26, flip: "x" },
+  { pts: [[765,170],[850,98],[935,125],[975,210],[930,235],[880,300],[800,280],[750,230]], fs: 26, flip: "y" },
+  { pts: [[420,420],[480,360],[590,350],[660,420],[640,500],[595,520],[560,570],[470,555],[405,490]], fs: 26, flip: "xy" },
   { pts: [[730,470],[790,420],[880,415],[950,460],[930,540],[890,600],[800,590],[725,530]], fs: 24 },
  ],
  deco: [] };
+// The outlines were drawn with their notch (the concave bit) all facing lower-right. flip mirrors a rock inside its
+// own bounding box (same place and size), so the notches face different ways.
+D.rocks.forEach(r => {
+  if (!r.flip) return;
+  const xs = r.pts.map(p=>p[0]), ys = r.pts.map(p=>p[1]);
+  const sx = Math.min(...xs) + Math.max(...xs), sy = Math.min(...ys) + Math.max(...ys);
+  r.pts = r.pts.map(([x,y]) => [r.flip.includes("x") ? sx-x : x, r.flip.includes("y") ? sy-y : y]);
+});
 // Portrait: a compact, interlocking two-column layout so a phone shows the whole map with little scrolling.
 // The rocks here are only slots (bounding boxes); the shapes come from the desktop outlines below.
 // "up" lists boulders whose label should sit above the rock, so the next headline appears sooner.
@@ -113,7 +121,7 @@ function makeDeco(S, placed, count, seed) {
   return out.map(o => o.pts);
 }
 function place(S, labels) {
-  const polys = S.rocks.map(r=>r.pts).concat(S.deco);
+  const polys = S.rocks.map(r=>r.pts).concat(S.deco.map(p=>sampled(p)));
   const placed = [], done = [];
   const [vx,vy,vw,vh] = S.vb;
   // widest labels first: they have the fewest places they fit
@@ -140,7 +148,25 @@ function place(S, labels) {
   });
   return placed;
 }
-function rounded(pts, r) { const n=pts.length,f=(v)=>v.toFixed(1); const tw=(a,b,d)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy),t=Math.min(d,l/2)/l;return [a[0]+dx*t,a[1]+dy*t];}; let o=""; for(let i=0;i<n;i++){const v=pts[i],a=tw(v,pts[(i+n-1)%n],r),b=tw(v,pts[(i+1)%n],r);o+=(i?"L":"M")+f(a[0])+","+f(a[1])+" Q"+f(v[0])+","+f(v[1])+" "+f(b[0])+","+f(b[1])+" ";} return o+"Z"; }
+// Smooth outline: a closed cubic Bézier through every corner (Catmull-Rom tangents). TENSION scales the handles:
+// 1/6 is classic Catmull-Rom; lower is tighter (closer to the polygon), higher is rounder.
+const TENSION = 1/6;
+function bezSegs(pts) {
+  const n = pts.length, at = (i) => pts[(i + n) % n];
+  return pts.map((p1, i) => { const p0 = at(i-1), p2 = at(i+1), p3 = at(i+2);
+    return [p1, [p1[0]+(p2[0]-p0[0])*TENSION, p1[1]+(p2[1]-p0[1])*TENSION], [p2[0]-(p3[0]-p1[0])*TENSION, p2[1]-(p3[1]-p1[1])*TENSION], p2]; });
+}
+function smooth(pts) {
+  const f = (v) => v[0].toFixed(1)+","+v[1].toFixed(1);
+  return "M"+f(pts[0])+" "+bezSegs(pts).map(([,c1,c2,b]) => "C"+f(c1)+" "+f(c2)+" "+f(b)).join(" ")+" Z";
+}
+// The curve as a dense polygon, so label placement and gap-finding follow the drawn shape.
+function sampled(pts, steps = 10) {
+  const out = [];
+  for (const [a,c1,c2,b] of bezSegs(pts)) for (let k=0;k<steps;k++) { const t=k/steps, u=1-t;
+    out.push([0,1].map(j => u*u*u*a[j] + 3*u*u*t*c1[j] + 3*u*t*t*c2[j] + t*t*t*b[j])); }
+  return out;
+}
 // Diagonal chalk hatching inside the clickable rocks, like a hand-drawn topo guide. The phone map is drawn
 // smaller on screen, so its lines are spaced wider in map units to look the same.
 function defs(S) {
@@ -148,15 +174,15 @@ function defs(S) {
   return '        <defs><pattern id="hatch-'+S.id+'" width="'+gap+'" height="'+gap+'" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><line x1="0" y1="0" x2="0" y2="'+gap+'" stroke="#d9d9d9" stroke-width="2.2" stroke-opacity=".55"/></pattern></defs>\n';
 }
 function svg(S, labels, pl) {
-  const deco = S.deco.map(p=>'        <path class="deco" d="'+rounded(p,9)+'"/>').join("\n");
+  const deco = S.deco.map(p=>'        <path class="deco" d="'+smooth(p)+'"/>').join("\n");
   const f=(v)=>v.toFixed(0);
   const g = labels.map(([name,href,sub],i)=>{
     const r=S.rocks[i], l=pl[i];
     const tag = href ? "a" : "g";
     const attrs = href ? 'class="boulder" href="'+href+'" aria-label="'+name+'"' : 'class="boulder soon" role="img" aria-label="'+name+(sub?" ("+sub+")":"")+'"';
     return '        <'+tag+' '+attrs+' style="--i:'+i+'">\n'
-     +(href ? '          <path class="shadow" d="'+rounded(r.pts,12)+'"/>\n' : "") // relief block, shown on hover
-     +'          <path class="rock" fill="url(#hatch-'+S.id+')" d="'+rounded(r.pts,12)+'"/>\n'
+     +(href ? '          <path class="shadow" d="'+smooth(r.ctrl)+'"/>\n' : "") // relief block, shown on hover
+     +'          <path class="rock" fill="url(#hatch-'+S.id+')" d="'+smooth(r.ctrl)+'"/>\n'
      +'          <path class="leader" d="M'+f(l.A[0])+','+f(l.A[1])+' L'+f(l.E[0])+','+f(l.E[1])+'"/>\n'
      +'          <circle class="dot" cx="'+f(l.A[0])+'" cy="'+f(l.A[1])+'" r="5"/>\n'
      +'          <g transform="translate('+f(l.P[0])+' '+f(l.P[1])+') rotate('+l.ang+')">\n'
@@ -166,6 +192,8 @@ function svg(S, labels, pl) {
   }).join("\n");
   return '      <svg class="'+S.cls+'" viewBox="'+S.vb.join(" ")+'" preserveAspectRatio="'+(S.par||"xMidYMid")+' meet" role="group">\n'+defs(S)+deco+"\n"+g+"\n      </svg>";
 }
+// From here on each rock keeps its corners in ctrl (drawn as a smooth curve) and pts becomes the sampled curve.
+[D, M].forEach(S => S.rocks.forEach(r => { r.ctrl = r.pts; r.pts = sampled(r.ctrl); }));
 const all = Object.values(L);
 for (const [file, labels] of Object.entries(L)) {
   // size the label boxes for the longest text across PT/EN so both languages fit
