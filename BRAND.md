@@ -47,7 +47,7 @@ The site is black and white. The tokens live at the top of `css/site.css`:
 | `--fg` | `#FFFFFF` | Text, headings, hovered rocks |
 | `--muted` | `#A8A8A8` | Secondary text, leader lines, "coming soon" rocks |
 | `--accent` | `#D9D9D9` | Rock outlines, buttons, focus ring |
-| `--rock` | `#1C1C1C` | Fill of the clickable rocks |
+| (hatching) | `#D9D9D9` at 55% | Diagonal lines filling the clickable rocks ("riscado") |
 | `--deco` | `#3A3A3A` | Outlines of the small decorative rocks |
 
 ## Typography

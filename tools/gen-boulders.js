@@ -135,9 +135,11 @@ function place(S, labels) {
   return placed;
 }
 function rounded(pts, r) { const n=pts.length,f=(v)=>v.toFixed(1); const tw=(a,b,d)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy),t=Math.min(d,l/2)/l;return [a[0]+dx*t,a[1]+dy*t];}; let o=""; for(let i=0;i<n;i++){const v=pts[i],a=tw(v,pts[(i+n-1)%n],r),b=tw(v,pts[(i+1)%n],r);o+=(i?"L":"M")+f(a[0])+","+f(a[1])+" Q"+f(v[0])+","+f(v[1])+" "+f(b[0])+","+f(b[1])+" ";} return o+"Z"; }
-// Fine grain on the rocks so they read as stone, not flat diagrams.
+// Diagonal chalk hatching inside the clickable rocks, like a hand-drawn topo guide. The phone map is drawn
+// smaller on screen, so its lines are spaced wider in map units to look the same.
 function defs(S) {
-  return '        <defs><filter id="grain-'+S.id+'" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="3" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.35 -0.1" result="g"/><feComposite in="g" in2="SourceAlpha" operator="in" result="gi"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gi"/></feMerge></filter></defs>\n';
+  const gap = S.id === "m" ? 18 : 14;
+  return '        <defs><pattern id="hatch-'+S.id+'" width="'+gap+'" height="'+gap+'" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><line x1="0" y1="0" x2="0" y2="'+gap+'" stroke="#d9d9d9" stroke-width="2.2" stroke-opacity=".55"/></pattern></defs>\n';
 }
 function svg(S, labels, pl) {
   const deco = S.deco.map(p=>'        <path class="deco" d="'+rounded(p,9)+'"/>').join("\n");
@@ -147,7 +149,7 @@ function svg(S, labels, pl) {
     const tag = href ? "a" : "g";
     const attrs = href ? 'class="boulder" href="'+href+'" aria-label="'+name+'"' : 'class="boulder soon" role="img" aria-label="'+name+(sub?" ("+sub+")":"")+'"';
     return '        <'+tag+' '+attrs+' style="--i:'+i+'">\n'
-     +'          <path class="rock" filter="url(#grain-'+S.id+')" d="'+rounded(r.pts,12)+'"/>\n'
+     +'          <path class="rock" fill="url(#hatch-'+S.id+')" d="'+rounded(r.pts,12)+'"/>\n'
      +'          <path class="leader" d="M'+f(l.A[0])+','+f(l.A[1])+' L'+f(l.E[0])+','+f(l.E[1])+'"/>\n'
      +'          <circle class="dot" cx="'+f(l.A[0])+'" cy="'+f(l.A[1])+'" r="5"/>\n'
      +'          <g transform="translate('+f(l.P[0])+' '+f(l.P[1])+') rotate('+l.ang+')">\n'
