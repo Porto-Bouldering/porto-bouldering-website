@@ -271,7 +271,7 @@ h2 {
 
 h1 {
   font-size: clamp(2.4rem, 9vw, 5.5rem);
-  text-transform: uppercase;
+  text-transform: lowercase;
 }
 
 h2 {
