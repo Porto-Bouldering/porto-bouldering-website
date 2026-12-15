@@ -552,3 +552,6 @@ body.home-page main { flex:1; min-height:0; display:flex; flex-direction:column;
 body.home-page .footer { padding-top:.75rem; padding-bottom:.75rem; }
 @media (max-height:780px) { .brand-block img { width:min(10.5rem,34vw); } }
 @media (max-height:620px) { .brand-block img { width:min(7.5rem,26vw); } }
+
+/* Phones (same breakpoint as the portrait boulder map): the nav already carries the brand, so skip the big logo. */
+@media (orientation:portrait), (max-width:600px) { .brand-block { display:none; } }
