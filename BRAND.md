@@ -42,21 +42,20 @@ Prints on the merch colours are in Creme (`#F1E3C8`). On the sand t-shirt, print
 
 ## Typography
 
-| Role | Font | Notes |
-|---|---|---|
-| Headlines | **Archivo Black** ([Google Fonts](https://fonts.google.com/specimen/Archivo+Black)) | Uppercase, tight letter-spacing (`-0.01em`). Closest web match to the logo wordmark. |
-| Body, labels, small caps | **Archivo** 500–600 ([Google Fonts](https://fonts.google.com/specimen/Archivo)) | For taglines and labels: uppercase with wide letter-spacing (`0.12em`–`0.35em`). |
-| Fallbacks | `"Arial Black", Impact, sans-serif` for headlines; `"Helvetica Neue", Arial, sans-serif` for body | |
+Official brand fonts (from the identity guidelines): **Avenir Black** for headlines, **Avenir Next Bold** for secondary text, and **Trattatello** in capitals for Ghost House only. Avenir is commercially licensed, so the website uses a free stand-in.
+
+| Role | Brand font | Web stand-in | Notes |
+|---|---|---|---|
+| Headlines | Avenir Black | **Nunito Sans** 900 | Uppercase, tight letter-spacing (`-0.01em`). |
+| Body, labels | Avenir Next Bold | **Nunito Sans** 600–700 | Labels: uppercase with wide letter-spacing (`0.12em`–`0.35em`). |
+| Ghost House | Trattatello | none | Print and illustration only, capitals only. |
+| Fallbacks | | `"Avenir Next", Avenir, "Helvetica Neue", Arial, sans-serif` | Used if the web font fails to load. |
+
+The site self-hosts one variable font file, `assets/fonts/nunito-sans-latin-wght.woff2` (Nunito Sans, SIL OFL), so there is no request to Google. If an Avenir licence is bought later, swap the `@font-face` in `css/site.css`.
 
 Other lettering seen in the brand:
 - **Merch prints** ("PORTO / BOULDERING" arched, "NUTS FOR BOULDERING") use a soft, rounded, retro bold serif in the style of Cooper Black. It isn't on Google Fonts, so it's for print and illustration only.
 - **Hand-drawn lettering**: jagged, irregular brush capitals in the sketch artwork. Use it in illustrations, never set it as web text.
-
-Google Fonts link used on the site:
-
-```html
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@500;600&display=swap" rel="stylesheet" />
-```
 
 ## Logo and mascot
 
@@ -110,7 +109,7 @@ Google Fonts link used on the site:
   --creme-suave: #cdb99a;
   --azul-granito: #3f5965;
   --verde-liquen: #6d7654;
-  --font-headline: "Archivo Black", "Arial Black", Impact, sans-serif;
-  --font-body: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-headline: "Nunito Sans", "Avenir Next", Avenir, "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Nunito Sans", "Avenir Next", Avenir, "Helvetica Neue", Arial, sans-serif;
 }
 ```

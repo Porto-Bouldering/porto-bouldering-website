@@ -1,18 +1,11 @@
 /* Self-hosted fonts (latin subset covers Portuguese and English). */
+/* Brand type is Avenir Black / Avenir Next Bold (licensed). Nunito Sans is the free stand-in. */
 @font-face {
-  font-family: "Archivo Black";
+  font-family: "Nunito Sans";
   font-style: normal;
-  font-weight: 400;
+  font-weight: 200 1000;
   font-display: swap;
-  src: url("/assets/fonts/archivo-black-latin.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Archivo";
-  font-style: normal;
-  font-weight: 500 600;
-  font-display: swap;
-  src: url("/assets/fonts/archivo-latin.woff2") format("woff2");
+  src: url("/assets/fonts/nunito-sans-latin-wght.woff2") format("woff2");
 }
 
 :root {
@@ -31,8 +24,8 @@
 }
 
 :root {
-  --font-headline: "Archivo Black", "Arial Black", Impact, sans-serif;
-  --font-body: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-headline: "Nunito Sans", "Avenir Next", Avenir, "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Nunito Sans", "Avenir Next", Avenir, "Helvetica Neue", Arial, sans-serif;
   --nav-h: 4.25rem;
   --gutter: clamp(1.25rem, 5vw, 3rem);
 }
@@ -56,7 +49,7 @@ body {
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-body);
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.6;
 }
 
@@ -104,6 +97,7 @@ img[src$="ghost-white.png"] {
   gap: 0.6rem;
   text-decoration: none;
   font-family: var(--font-headline);
+  font-weight: 900;
   text-transform: uppercase;
   font-size: 0.95rem;
   letter-spacing: -0.01em;
@@ -127,7 +121,7 @@ img[src$="ghost-white.png"] {
   min-height: 2.75rem;
   padding: 0 0.25rem;
   text-decoration: none;
-  font-weight: 600;
+  font-weight: 700;
   font-size: 1rem;
   color: var(--muted);
   transition: color 0.2s ease;
@@ -172,7 +166,7 @@ img[src$="ghost-white.png"] {
 h1,
 h2 {
   font-family: var(--font-headline);
-  font-weight: 400;
+  font-weight: 900;
   letter-spacing: -0.01em;
   line-height: 1.05;
 }
@@ -231,7 +225,7 @@ h2 {
 
 .topo-name {
   font-family: var(--font-headline);
-  font-weight: 400;
+  font-weight: 900;
   font-size: 1.25rem;
   line-height: 1.15;
 }
@@ -251,7 +245,7 @@ h2 {
   min-height: 2.75rem;
   padding: 0.5rem 1.2rem;
   font-family: var(--font-body);
-  font-weight: 600;
+  font-weight: 700;
   font-size: 0.95rem;
   text-decoration: none;
   color: var(--on-accent);
@@ -310,7 +304,7 @@ h2 {
   display: inline-flex;
   align-items: center;
   font-family: var(--font-body);
-  font-weight: 600;
+  font-weight: 700;
   font-size: 1rem;
   color: var(--muted);
 }
@@ -381,7 +375,7 @@ button.email:focus-visible,
   display: block;
   margin-bottom: 0.35rem;
   font-size: 0.8rem;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.15em;
   text-transform: uppercase;
   color: var(--muted);
@@ -449,7 +443,7 @@ button.email:focus-visible,
   max-width: 40rem;
   padding: 1rem 1.25rem;
   border: 2px solid var(--accent);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 /* ---------- Footer ---------- */
@@ -495,7 +489,7 @@ button.email:focus-visible,
   border-radius: 999px;
   background: var(--accent);
   color: var(--on-accent);
-  font-weight: 600;
+  font-weight: 700;
   font-size: 0.9rem;
   letter-spacing: 0.04em;
   opacity: 0;
@@ -529,7 +523,7 @@ body::before { content:""; position:fixed; inset:0; z-index:-1; background-color
 .explore-inner { flex:1; min-height:0; width:100%; max-width:72rem; margin:0 auto; display:flex; flex-direction:column; }
 .brand-block { display:flex; flex-direction:column; align-items:center; gap:.25rem; text-align:center; }
 .brand-block img { width:min(15rem,42vw); height:auto; }
-.tagline { font-weight:600; font-size:clamp(1rem,2.2vw,1.25rem); color:var(--chalk); }
+.tagline { font-weight:700; font-size:clamp(1rem,2.2vw,1.25rem); color:var(--chalk); }
 .boulders { flex:1; min-height:0; display:flex; }
 .boulders svg { flex:1; width:100%; height:100%; min-height:26rem; overflow:visible; }
 .m-only { display:none; }
@@ -541,9 +535,9 @@ body::before { content:""; position:fixed; inset:0; z-index:-1; background-color
 .boulder .rock { fill:var(--granite); stroke:var(--chalk); stroke-width:4; transform-box:fill-box; transform-origin:center; transition:fill .25s ease, transform .25s ease; }
 .boulder .leader { fill:none; stroke:var(--ash); stroke-width:2; transition:stroke .25s ease; }
 .boulder .dot { fill:var(--ash); transition:fill .25s ease; }
-.boulder text { fill:var(--white); font-family:var(--font-headline); pointer-events:none; transition:fill .25s ease; }
+.boulder text { fill:var(--white); font-family:var(--font-headline); font-weight:900; pointer-events:none; transition:fill .25s ease; }
 .boulder .name { letter-spacing:-.01em; }
-.boulder .sub { font-family:var(--font-body); font-weight:600; fill:var(--ash); }
+.boulder .sub { font-family:var(--font-body); font-weight:700; fill:var(--ash); }
 a.boulder:focus-visible .rock { stroke:var(--white); stroke-width:8; }
 a.boulder:hover .rock { fill:var(--white); transform:scale(1.03); }
 a.boulder:hover .leader { stroke:var(--white); }
