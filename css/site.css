@@ -553,5 +553,10 @@ body.home-page .footer { padding-top:.75rem; padding-bottom:.75rem; }
 @media (max-height:780px) { .brand-block img { width:min(10.5rem,34vw); } }
 @media (max-height:620px) { .brand-block img { width:min(7.5rem,26vw); } }
 
+/* Phones: tall terrain image so the lines cover the whole screen. */
+@media (orientation:portrait), (max-width:600px) {
+  body::before { background-image:radial-gradient(ellipse 80% 70% at 50% 45%, transparent 0%, var(--black) 100%), url("/assets/contours-portrait.svg"); }
+}
+
 /* Phones (same breakpoint as the portrait boulder map): the nav already carries the brand, so skip the big logo. */
 @media (orientation:portrait), (max-width:600px) { .brand-block { display:none; } }
