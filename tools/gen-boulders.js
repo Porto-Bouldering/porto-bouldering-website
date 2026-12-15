@@ -6,7 +6,7 @@
 const fs = require("fs");
 // outside: [x, y, size] of a few decorative rocks beyond the frame, so the group doesn't read as a rectangle.
 const D = { vb: [-20, -10, 1060, 640], cls: "d-only", id: "d", sub: 17,
- outside: [[-115, 300, 30], [1150, 110, 26], [1125, 545, 38]],
+ outside: [[-115, 300, 30], [760, -55, 26], [995, 630, 28]], // left; above topos and blog; diagonal below contact
  rocks: [
   { pts: [[60,300],[150,200],[215,175],[300,215],[375,320],[350,380],[260,365],[215,470],[120,455],[50,380]], fs: 34 },
   { pts: [[450,150],[520,85],[640,80],[700,115],[690,190],[610,215],[560,250],[485,225]], fs: 26 },
