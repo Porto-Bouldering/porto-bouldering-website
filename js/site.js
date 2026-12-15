@@ -158,7 +158,7 @@ if (toposList) {
   const emptyMessage = toposList.dataset.empty;
   const errorMessage = toposList.dataset.error;
   const downloadLabel = toposList.dataset.download;
-  const dateFormat = new Intl.DateTimeFormat(lang, { year: "numeric", month: "long" });
+  const dateFormat = new Intl.DateTimeFormat(lang, { year: "numeric", month: "long", timeZone: "UTC" });
 
   const showMessage = (text) => {
     toposList.innerHTML = "";
