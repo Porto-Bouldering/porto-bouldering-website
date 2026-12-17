@@ -9,8 +9,8 @@ const path = require("path");
 const GEO = JSON.parse(fs.readFileSync(path.join(__dirname, "lavadores-geo.json"), "utf8"));
 
 // Boulder outlines: corner lists (the same five shapes the home page has always used, notch facing different ways),
-// recentred on `at` and scaled by `k`. fs = label size in map units. up/dist/ang place the label: it sits `dist` away
-// from the rock edge in direction `dir` (degrees, 0 = right, 90 = down), tilted by `ang`.
+// recentred on `at` and scaled by `k` (times the layout's `size`). fs = label size in map units. dir/dist/ang place the
+// label: it sits `dist` away from the rock edge in direction `dir` (degrees, 0 = right, 90 = down), tilted by `ang`.
 const OUTLINES = [
   [[60,300],[150,200],[215,175],[300,215],[375,320],[350,380],[260,365],[215,470],[120,455],[50,380]],
   [[450,150],[520,85],[640,80],[700,115],[690,190],[610,215],[560,250],[485,225]],
@@ -28,19 +28,20 @@ const OUT = [OUTLINES[0], flip(OUTLINES[1], "x"), flip(OUTLINES[2], "y"), flip(O
 // Two layouts on the same map: D (landscape, boulders spread along the beach) and M (phones, portrait: the crop runs
 // inland from the coast and the boulders are stacked in a zig-zag so the whole menu fits without scrolling).
 const LAYOUTS = {
-  d: { cls: "d-only", vb: [250, 120, 1200, 580], sea: [300, 170], scale: [1290, 650], roadAt: "72%", boulders: [
+  d: { cls: "d-only", size: 0.75, // size: overall boulder multiplier (labels keep their size)
+    vb: [250, 120, 1200, 580], sea: [300, 170], scale: [1290, 650], roadAt: "72%", boulders: [
     { at: [520, 500], k: 0.72, fs: 36, dir: 235, dist: 75, ang: -10 },
     { at: [820, 425], k: 0.78, fs: 32, dir: 270, dist: 80, ang: -5 },
     { at: [1075, 480], k: 0.72, fs: 32, dir: 255, dist: 70, ang: -8 },
     { at: [850, 592], k: 0.66, fs: 32, dir: 190, dist: 80, ang: 8 },
     { at: [1300, 555], k: 0.62, fs: 30, dir: 270, dist: 80, ang: 6 },
   ] },
-  m: { cls: "m-only", vb: [330, 250, 600, 990], sea: [350, 290], scale: [700, 1190], roadAt: "40%", boulders: [
-    { at: [490, 560], k: 0.62, fs: 40, dir: 270, dist: 70, ang: -8 },
-    { at: [770, 700], k: 0.6, fs: 36, dir: 270, dist: 70, ang: 6 },
-    { at: [500, 860], k: 0.6, fs: 36, dir: 270, dist: 65, ang: -6 },
-    { at: [770, 975], k: 0.56, fs: 36, dir: 270, dist: 65, ang: 8 },
-    { at: [480, 1120], k: 0.52, fs: 34, dir: 270, dist: 65, ang: -4 },
+  m: { cls: "m-only", par: "xMidYMin", size: 1, vb: [370, 255, 520, 830], sea: null, scale: [430, 1065], roadAt: "57%", boulders: [
+    { at: [525, 525], k: 0.62, fs: 40, dir: 270, dist: 65, ang: -8 },
+    { at: [735, 585], k: 0.6, fs: 36, dir: 270, dist: 65, ang: 6 },
+    { at: [650, 745], k: 0.62, fs: 36, dir: 180, dist: 60, ang: -5 },
+    { at: [790, 895], k: 0.56, fs: 36, dir: 90, dist: 65, ang: 6 },
+    { at: [515, 950], k: 0.52, fs: 34, dir: 270, dist: 60, ang: -4 },
   ] },
 };
 const LABELS = {
@@ -89,7 +90,7 @@ function stopAtBox(A, P, ang, w, fs, sub) {
 // Placed rocks per layout (shared by both languages: same outlines and label positions).
 for (const L of Object.values(LAYOUTS)) L.rocks = L.boulders.map((b, i) => {
   const src = OUT[i], c0 = cen(src);
-  const ctrl = src.map(p => [b.at[0] + (p[0] - c0[0]) * b.k, b.at[1] + (p[1] - c0[1]) * b.k]);
+  const ctrl = src.map(p => [b.at[0] + (p[0] - c0[0]) * b.k * L.size, b.at[1] + (p[1] - c0[1]) * b.k * L.size]);
   return { ...b, ctrl, poly: sampled(ctrl) };
 });
 const allLabels = Object.values(LABELS);
@@ -105,16 +106,18 @@ function boulderSvg(L, id, labels, i) {
   const f = (v) => v.map(n => n.toFixed(0)).join(",");
   const tag = href ? "a" : "g";
   const attrs = href ? 'class="boulder" href="' + href + '" aria-label="' + name + '"' : 'class="boulder soon" role="img" aria-label="' + name + (sub ? " (" + sub + ")" : "") + '"';
-  return '          <' + tag + " " + attrs + ' style="--i:' + i + '">\n'
-    + (href ? '            <path class="shadow" d="' + smooth(r.ctrl) + '"/>\n' : "")
-    + '            <path class="rock" fill="url(#hatch-' + id + ')" d="' + smooth(r.ctrl) + '"/>\n'
-    + '            <path class="leader" d="M' + f(A) + " L" + f(E) + '"/>\n'
-    + '            <circle class="dot" cx="' + A[0].toFixed(0) + '" cy="' + A[1].toFixed(0) + '" r="5"/>\n'
-    + '            <g transform="translate(' + f(P) + ") rotate(" + r.ang + ')">\n'
-    + '              <text class="name" text-anchor="middle" y="' + Math.round(r.fs * 0.35) + '" font-size="' + r.fs + '">' + name + "</text>"
+  return '        <' + tag + " " + attrs + ' style="--i:' + i + '">\n'
+    + (href ? '          <path class="shadow" d="' + smooth(r.ctrl) + '"/>\n' : "")
+    + '          <path class="rock" fill="url(#hatch-' + id + ')" d="' + smooth(r.ctrl) + '"/>\n'
+    + '          <path class="leader" d="M' + f(A) + " L" + f(E) + '"/>\n'
+    + '          <circle class="dot" cx="' + A[0].toFixed(0) + '" cy="' + A[1].toFixed(0) + '" r="5"/>\n'
+    + '          <g transform="translate(' + f(P) + ") rotate(" + r.ang + ')">\n'
+    + '            <text class="name" text-anchor="middle" y="' + Math.round(r.fs * 0.35) + '" font-size="' + r.fs + '">' + name + "</text>"
     + (sub ? '\n              <text class="sub" y="' + Math.round(r.fs * 0.35 + 30) + '" text-anchor="middle">' + sub + "</text>" : "")
     + "\n            </g>\n          </" + tag + ">";
 }
+
+const indent = (text, n) => text.replace(/^(?=.)/gm, " ".repeat(n));
 
 function svg(file, id) {
   const L = LAYOUTS[id], labels = LABELS[file], T = TEXT[file], rocks = L.rocks;
@@ -124,7 +127,7 @@ function svg(file, id) {
   const landPts = coast + " 40,495 -900,495 -900,1500 3000,1500 3000,428";
   const holes = rocks.map(r => '<path d="' + smooth(r.ctrl) + '"/>').join("");
   const swell = [14, 32, 56, 86, 122].map((o, i) => '<polyline points="' + coast + '" transform="translate(0 ' + (-o) + ')" opacity="' + (0.85 - i * 0.15).toFixed(2) + '"/>').join("");
-  return '      <svg class="' + L.cls + '" viewBox="' + L.vb.join(" ") + '" preserveAspectRatio="xMidYMid meet" role="group" aria-label="' + T.map + '">\n'
+  return '      <svg class="' + L.cls + '" viewBox="' + L.vb.join(" ") + '" preserveAspectRatio="' + (L.par || "xMidYMid") + ' meet" role="group" aria-label="' + T.map + '">\n'
     + '        <defs>\n'
     + '          <pattern id="hatch-' + id + '" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><line x1="0" y1="0" x2="0" y2="14" stroke="#d9d9d9" stroke-width="2.2" stroke-opacity=".55"/></pattern>\n'
     + '          <pattern id="plat-' + id + '" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="10" stroke="#d9d9d9" stroke-opacity=".16" stroke-width="1.2"/></pattern>\n'
@@ -140,17 +143,17 @@ function svg(file, id) {
     + '          <polyline class="coast" points="' + coast + '"/>\n'
     + '          <path id="road-' + id + '" class="road" d="M' + GEO.road[0].replace(/ /g, " L") + '"/>\n'
     + '          <text class="map-label road-name"><textPath href="#road-' + id + '" startOffset="' + L.roadAt + '">' + T.road + '</textPath></text>\n'
-    + '          <text class="map-label sea-name" x="' + L.sea[0] + '" y="' + L.sea[1] + '">' + T.sea + '</text>\n'
+    + (L.sea ? '          <text class="map-label sea-name" x="' + L.sea[0] + '" y="' + L.sea[1] + '">' + T.sea + '</text>\n' : "")
     + '          <g class="scale" transform="translate(' + L.scale.join(" ") + ')" fill="none"><path d="M0 0h128.7" stroke-width="2"/><path d="M0-5v10M128.7-5v10"/><text x="64" y="20" text-anchor="middle" class="map-label" stroke="none">100 m</text><path d="M-46-6h28l-7-6M-18-6l-7 6" stroke-width="2"/><text x="-32" y="14" text-anchor="middle" class="map-label" stroke="none">N</text></g>\n'
     + '        </g>\n'
-    + labels.map((_, i) => boulderSvg(L, id, labels, i)).join("\n").replace(/^ {10}/gm, "        ") + "\n"
+    + labels.map((_, i) => boulderSvg(L, id, labels, i)).join("\n") + "\n"
     + "      </svg>";
 }
 
 for (const file of Object.keys(LABELS)) {
   let s = fs.readFileSync(path.join(__dirname, "..", file), "utf8");
   const a = s.indexOf('<nav class="boulders"'), b = s.indexOf("</nav>", a) + 6;
-  s = s.slice(0, a) + '<nav class="boulders" aria-label="' + TEXT[file].nav + '">\n' + svg(file, "d") + "\n" + svg(file, "m") + "\n      </nav>" + s.slice(b);
+  s = s.slice(0, a) + '<nav class="boulders" aria-label="' + TEXT[file].nav + '">\n' + indent(svg(file, "d") + "\n" + svg(file, "m"), 6) + "\n          </nav>" + s.slice(b);
   fs.writeFileSync(path.join(__dirname, "..", file), s);
 }
 console.log("map written");

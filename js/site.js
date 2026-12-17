@@ -1,27 +1,5 @@
 // Shared behaviour for every page. Each part only runs when its markup is on the page:
-// the header menu (all pages), the copy-email toast and contact form (contact pages), the topos list (topos pages).
-
-// Header menu (hamburger): toggle, close on Escape or an outside click.
-{
-  const header = document.querySelector(".nav");
-  const toggle = header && header.querySelector(".menu-toggle");
-  if (toggle) {
-    const setOpen = (open) => {
-      header.classList.toggle("open", open);
-      toggle.setAttribute("aria-expanded", String(open));
-    };
-    toggle.addEventListener("click", () => setOpen(!header.classList.contains("open")));
-    document.addEventListener("click", (e) => {
-      if (!header.contains(e.target)) setOpen(false);
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && header.classList.contains("open")) {
-        setOpen(false);
-        toggle.focus();
-      }
-    });
-  }
-}
+// the copy-email toast and contact form (contact pages), the topos list (topos pages), the map pane (home pages).
 
 const toast = document.querySelector(".toast");
 let toastTimer;
@@ -66,7 +44,6 @@ initEmailButtons(document);
 function initContactForm(root) {
   const contactForm = root.querySelector("#contact-form");
   if (!contactForm) return;
-  {
   const ENDPOINT = "https://api.web3forms.com/submit";
   const MIN_DELAY_MS = 3000;
   const MESSAGE_MIN = 10;
@@ -74,13 +51,13 @@ function initContactForm(root) {
   const d = contactForm.dataset;
   const mountedAt = Date.now();
   const submitBtn = contactForm.querySelector("button[type=submit]");
-  const submitErr = document.getElementById("contact-submit-err");
-  const success = document.getElementById("contact-success");
+  const submitErr = root.querySelector("#contact-submit-err");
+  const success = root.querySelector("#contact-success");
   const fields = ["name", "email", "message"];
 
   const setError = (field, text) => {
-    const input = document.getElementById("contact-" + field);
-    const out = document.getElementById("contact-" + field + "-err");
+    const input = root.querySelector("#contact-" + field);
+    const out = root.querySelector("#contact-" + field + "-err");
     out.textContent = text || "";
     input.setAttribute("aria-invalid", text ? "true" : "false");
     if (text) input.setAttribute("aria-describedby", out.id);
@@ -129,7 +106,6 @@ function initContactForm(root) {
       submitBtn.textContent = d.send;
     }
   });
-  }
 }
 initContactForm(document);
 
@@ -137,7 +113,6 @@ initContactForm(document);
 function initTopos(root) {
   const toposList = root.querySelector("#topos-list");
   if (!toposList) return;
-  {
   const lang = document.documentElement.lang;
   const emptyMessage = toposList.dataset.empty;
   const errorMessage = toposList.dataset.error;
@@ -221,7 +196,6 @@ function initTopos(root) {
       }
     })
     .catch(() => showMessage(errorMessage));
-  }
 }
 initTopos(document);
 
@@ -327,8 +301,7 @@ initTopos(document);
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && pane.classList.contains("open")) close();
     });
-    window.addEventListener("popstate", fromHash);
-    window.addEventListener("hashchange", fromHash);
+    window.addEventListener("popstate", fromHash); // also fires for hash edits and back/forward
     if (location.hash.length > 1) fromHash();
   }
 }
