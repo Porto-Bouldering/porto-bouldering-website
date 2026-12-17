@@ -23,29 +23,6 @@
   }
 }
 
-// Map boulders on touch screens: show the raised "pressed" look briefly before following the link,
-// so a quick tap doesn't navigate before the relief is visible. Desktop (real hover) is left alone.
-{
-  const boulders = document.querySelectorAll("a.boulder");
-  const PRESS_MS = 150;
-  const isTouch = window.matchMedia("(hover: none)");
-
-  boulders.forEach((boulder) => {
-    // iOS Safari only applies :active when the element has a touch listener.
-    boulder.addEventListener("touchstart", () => {}, { passive: true });
-    boulder.addEventListener("click", (e) => {
-      if (!isTouch.matches || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      if (boulder.classList.contains("pressed")) return e.preventDefault();
-      e.preventDefault();
-      boulder.classList.add("pressed");
-      setTimeout(() => (window.location.href = boulder.getAttribute("href")), PRESS_MS);
-    });
-  });
-
-  // Coming back via the browser's back button can restore the page as it was left: drop the pressed state.
-  window.addEventListener("pageshow", () => boulders.forEach((b) => b.classList.remove("pressed")));
-}
-
 const toast = document.querySelector(".toast");
 let toastTimer;
 
@@ -75,17 +52,21 @@ async function copyText(text) {
 }
 
 // Copy-email button: copies the address and confirms with a toast.
-document.querySelectorAll("button.email").forEach((button) => {
-  button.addEventListener("click", async () => {
-    await copyText(button.dataset.email);
-    showToast(button.dataset.copied || "Copied");
+function initEmailButtons(root) {
+  root.querySelectorAll("button.email").forEach((button) => {
+    button.addEventListener("click", async () => {
+      await copyText(button.dataset.email);
+      showToast(button.dataset.copied || "Copied");
+    });
   });
-});
+}
+initEmailButtons(document);
 
 // Contact form: client-side validation, honeypot, minimum delay, then POST to Web3Forms.
-const contactForm = document.getElementById("contact-form");
-
-if (contactForm) {
+function initContactForm(root) {
+  const contactForm = root.querySelector("#contact-form");
+  if (!contactForm) return;
+  {
   const ENDPOINT = "https://api.web3forms.com/submit";
   const MIN_DELAY_MS = 3000;
   const MESSAGE_MIN = 10;
@@ -148,12 +129,15 @@ if (contactForm) {
       submitBtn.textContent = d.send;
     }
   });
+  }
 }
+initContactForm(document);
 
 // Topos page: render download cards from /topos/topos.json, grouped by sector.
-const toposList = document.getElementById("topos-list");
-
-if (toposList) {
+function initTopos(root) {
+  const toposList = root.querySelector("#topos-list");
+  if (!toposList) return;
+  {
   const lang = document.documentElement.lang;
   const emptyMessage = toposList.dataset.empty;
   const errorMessage = toposList.dataset.error;
@@ -237,4 +221,114 @@ if (toposList) {
       }
     })
     .catch(() => showMessage(errorMessage));
+  }
+}
+initTopos(document);
+
+// Home map: a click on a boulder opens its page in the side pane instead of navigating. The boulders stay real links,
+// so without JavaScript (or with a modifier key / middle click) they just open the page. The address gets a #hash
+// (/#topos) so the open pane survives a reload, can be shared, and the browser's back button closes it.
+{
+  const pane = document.getElementById("pane");
+  const boulders = [...document.querySelectorAll("a.boulder")];
+  if (pane && boulders.length) {
+    const body = document.getElementById("pane-body");
+    const closeButton = pane.querySelector(".pane-close");
+    const maps = document.querySelectorAll(".boulders svg");
+    const cache = new Map();
+    const slugOf = (href) => new URL(href, location.href).pathname.split("/").filter(Boolean).pop();
+    // Each boulder is drawn twice (landscape and phone layout); only one is visible, the other is display: none.
+    const findBoulder = (slug) => {
+      const copies = boulders.filter((b) => slugOf(b.getAttribute("href")) === slug);
+      return copies.find((b) => b.getClientRects().length) || copies[0];
+    };
+    let current = null;
+    let requestId = 0;
+
+    // iOS Safari only applies :active (the pressed look) when the element has a touch listener.
+    boulders.forEach((b) => b.addEventListener("touchstart", () => {}, { passive: true }));
+
+    const message = (text) => {
+      body.innerHTML = "";
+      const p = document.createElement("p");
+      p.className = "pane-status";
+      p.textContent = text;
+      body.appendChild(p);
+    };
+
+    async function pageContent(href) {
+      if (!cache.has(href)) {
+        const response = await fetch(href);
+        if (!response.ok) throw new Error(response.statusText);
+        const doc = new DOMParser().parseFromString(await response.text(), "text/html");
+        const main = doc.querySelector("main.page");
+        if (!main) throw new Error("no content");
+        cache.set(href, main.innerHTML);
+      }
+      return cache.get(href);
+    }
+
+    async function show(slug) {
+      const boulder = slug && findBoulder(slug);
+      const id = ++requestId;
+      const open = boulder && slugOf(boulder.getAttribute("href"));
+      boulders.forEach((b) => b.classList.toggle("open", slugOf(b.getAttribute("href")) === open));
+      if (!boulder) {
+        const hadFocus = pane.contains(document.activeElement);
+        pane.classList.remove("open");
+        document.body.classList.remove("pane-open");
+        pane.setAttribute("aria-hidden", "true");
+        if (hadFocus && current) current.focus({ preventScroll: true });
+        current = null;
+        return;
+      }
+      const wasOpen = pane.classList.contains("open");
+      current = boulder;
+      pane.classList.add("open");
+      document.body.classList.add("pane-open");
+      pane.setAttribute("aria-hidden", "false");
+      if (!wasOpen) closeButton.focus({ preventScroll: true });
+      const href = boulder.getAttribute("href");
+      if (!cache.has(href)) message(pane.dataset.loading);
+      try {
+        const html = await pageContent(href);
+        if (id !== requestId) return; // a newer click took over
+        body.innerHTML = html;
+        pane.scrollTop = 0;
+        initEmailButtons(body);
+        initContactForm(body);
+        initTopos(body);
+      } catch {
+        if (id === requestId) message(pane.dataset.error);
+      }
+    }
+
+    const fromHash = () => show(decodeURIComponent(location.hash.slice(1)));
+    const close = () => {
+      if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+      show(null);
+    };
+
+    boulders.forEach((boulder) => {
+      boulder.addEventListener("click", (e) => {
+        if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+        e.preventDefault();
+        const slug = slugOf(boulder.getAttribute("href"));
+        if (location.hash.slice(1) !== slug) history.pushState(null, "", "#" + slug);
+        show(slug);
+      });
+    });
+    closeButton.addEventListener("click", close);
+    maps.forEach((map) =>
+      map.addEventListener("click", (e) => {
+        if (pane.classList.contains("open") && !e.target.closest("a.boulder")) close();
+      })
+    );
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && pane.classList.contains("open")) close();
+    });
+    window.addEventListener("popstate", fromHash);
+    window.addEventListener("hashchange", fromHash);
+    if (location.hash.length > 1) fromHash();
+  }
 }
