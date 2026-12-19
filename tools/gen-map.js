@@ -29,14 +29,14 @@ const OUT = [OUTLINES[0], flip(OUTLINES[1], "x"), flip(OUTLINES[2], "y"), flip(O
 // inland from the coast and the boulders are stacked in a zig-zag so the whole menu fits without scrolling).
 const LAYOUTS = {
   d: { cls: "d-only", size: 0.75, // size: overall boulder multiplier (labels keep their size)
-    vb: [250, 120, 1200, 580], sea: [300, 170], scale: [1290, 650], roadAt: "72%", boulders: [
+    vb: [250, 120, 1200, 580], sea: [300, 170], scale: [1290, 650], roadAt: "66%", boulders: [
     { at: [520, 500], k: 0.72, fs: 36, dir: 235, dist: 75, ang: -10 },
     { at: [820, 425], k: 0.78, fs: 32, dir: 270, dist: 80, ang: -5 },
     { at: [1075, 480], k: 0.72, fs: 32, dir: 255, dist: 70, ang: -8 },
     { at: [850, 592], k: 0.66, fs: 32, dir: 190, dist: 80, ang: 8 },
     { at: [1300, 555], k: 0.62, fs: 30, dir: 270, dist: 80, ang: 6 },
   ] },
-  m: { cls: "m-only", par: "xMidYMin", size: 1, vb: [370, 255, 520, 830], sea: null, scale: [430, 1065], roadAt: "57%", boulders: [
+  m: { cls: "m-only", par: "xMidYMin", size: 1, vb: [370, 255, 520, 830], sea: null, scale: [430, 1065], roadAt: "52%", boulders: [
     { at: [525, 525], k: 0.62, fs: 40, dir: 270, dist: 65, ang: -8 },
     { at: [735, 585], k: 0.6, fs: 36, dir: 270, dist: 65, ang: 6 },
     { at: [650, 745], k: 0.62, fs: 36, dir: 180, dist: 60, ang: -5 },
@@ -108,6 +108,7 @@ function boulderSvg(L, id, labels, i) {
   const attrs = href ? 'class="boulder" href="' + href + '" aria-label="' + name + '"' : 'class="boulder soon" role="img" aria-label="' + name + (sub ? " (" + sub + ")" : "") + '"';
   return '        <' + tag + " " + attrs + ' style="--i:' + i + '">\n'
     + (href ? '          <path class="shadow" d="' + smooth(r.ctrl) + '"/>\n' : "")
+    + (href ? '          <path class="rockbase" d="' + smooth(r.ctrl) + '"/>\n' : "")
     + '          <path class="rock" fill="url(#hatch-' + id + ')" d="' + smooth(r.ctrl) + '"/>\n'
     + '          <path class="leader" d="M' + f(A) + " L" + f(E) + '"/>\n'
     + '          <circle class="dot" cx="' + A[0].toFixed(0) + '" cy="' + A[1].toFixed(0) + '" r="5"/>\n'

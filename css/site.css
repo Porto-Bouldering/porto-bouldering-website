@@ -639,7 +639,7 @@ body.home-page .footer {
 
 .boulder .rock {
   stroke: var(--accent);
-  stroke-width: 4;
+  stroke-width: 2.5;
   stroke-linejoin: round;
   transform-box: fill-box;
   transform-origin: center;
@@ -683,10 +683,23 @@ body.home-page .footer {
 .boulder .shadow {
   fill: #262626;
   stroke: var(--accent);
-  stroke-width: 4;
+  stroke-width: 2.5;
   stroke-linejoin: round;
   opacity: 0;
   transition: opacity 0.2s ease, transform 0.25s ease;
+}
+
+/* Opaque backing under the hatched rock, so the shadow can't show through while it fades out. It follows the rock's lift. */
+.boulder .rockbase {
+  fill: var(--bg);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.25s ease;
+}
+
+a.boulder:is(:active, .open) .rockbase,
+a.boulder:focus-visible .rockbase {
+  transform: translate(-1.125px, -1.125px);
 }
 
 /* Touch screens have no real hover (a tap leaves :hover stuck), so they get the relief while pressed instead
@@ -694,12 +707,12 @@ body.home-page .footer {
 a.boulder:is(:active, .open) .shadow,
 a.boulder:focus-visible .shadow {
   opacity: 1;
-  transform: translate(9px, 9px);
+  transform: translate(3.375px, 3.375px);
 }
 
 a.boulder:is(:active, .open) .rock {
   fill: var(--accent);
-  transform: translate(-3px, -3px);
+  transform: translate(-1.125px, -1.125px);
 }
 
 a.boulder:focus-visible .rock {
@@ -718,12 +731,16 @@ a.boulder:is(:active, .open) .dot {
 @media (hover: hover) {
   a.boulder:hover .shadow {
     opacity: 1;
-    transform: translate(9px, 9px);
+    transform: translate(3.375px, 3.375px);
+  }
+
+  a.boulder:hover .rockbase {
+    transform: translate(-1.125px, -1.125px);
   }
 
   a.boulder:hover .rock {
     fill: var(--accent);
-    transform: translate(-3px, -3px);
+    transform: translate(-1.125px, -1.125px);
   }
 
   a.boulder:hover .leader {
