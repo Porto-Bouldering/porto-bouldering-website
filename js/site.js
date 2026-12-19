@@ -169,7 +169,7 @@ function initTopos(root) {
           const info = document.createElement("div");
           const name = document.createElement("h3");
           name.className = "topo-name";
-          name.textContent = topo.name;
+          name.textContent = (lang.startsWith("en") && topo.name_en) || topo.name;
           info.appendChild(name);
 
           const meta = document.createElement("p");
@@ -185,8 +185,15 @@ function initTopos(root) {
 
           const link = document.createElement("a");
           link.className = "btn";
-          link.href = "/topos/files/" + encodeURIComponent(topo.file);
-          link.setAttribute("download", "");
+          if (/^https?:\/\//i.test(topo.file)) {
+            // External file (e.g. Google Drive): open it in a new tab.
+            link.href = topo.file;
+            link.target = "_blank";
+            link.rel = "noopener";
+          } else {
+            link.href = "/topos/files/" + encodeURIComponent(topo.file);
+            link.setAttribute("download", "");
+          }
           link.textContent = downloadLabel;
           row.appendChild(link);
 

@@ -278,8 +278,8 @@ h2 {
 }
 
 .topo-thumb {
-  width: 4.5rem;
-  height: 6rem;
+  width: 11rem;
+  aspect-ratio: 1 / 1.414;
   object-fit: cover;
   background: var(--line);
   border: 1.5px solid var(--line);
@@ -309,7 +309,7 @@ h2 {
     justify-self: start;
   }
   .topo-thumb {
-    display: none;
+    width: min(14rem, 100%);
   }
 }
 
@@ -843,7 +843,7 @@ a.boulder:is(:active, .open) .dot {
 }
 
 .pane-body .topo-thumb {
-  display: none;
+  width: min(14rem, 100%);
 }
 
 .pane-body .topo .btn {
