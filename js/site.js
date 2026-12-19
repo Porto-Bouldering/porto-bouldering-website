@@ -1,50 +1,5 @@
 // Shared behaviour for every page. Each part only runs when its markup is on the page:
-// the header menu (all pages), the copy-email toast and contact form (contact pages), the topos list (topos pages).
-
-// Header menu (hamburger): toggle, close on Escape or an outside click.
-{
-  const header = document.querySelector(".nav");
-  const toggle = header && header.querySelector(".menu-toggle");
-  if (toggle) {
-    const setOpen = (open) => {
-      header.classList.toggle("open", open);
-      toggle.setAttribute("aria-expanded", String(open));
-    };
-    toggle.addEventListener("click", () => setOpen(!header.classList.contains("open")));
-    document.addEventListener("click", (e) => {
-      if (!header.contains(e.target)) setOpen(false);
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && header.classList.contains("open")) {
-        setOpen(false);
-        toggle.focus();
-      }
-    });
-  }
-}
-
-// Map boulders on touch screens: show the raised "pressed" look briefly before following the link,
-// so a quick tap doesn't navigate before the relief is visible. Desktop (real hover) is left alone.
-{
-  const boulders = document.querySelectorAll("a.boulder");
-  const PRESS_MS = 150;
-  const isTouch = window.matchMedia("(hover: none)");
-
-  boulders.forEach((boulder) => {
-    // iOS Safari only applies :active when the element has a touch listener.
-    boulder.addEventListener("touchstart", () => {}, { passive: true });
-    boulder.addEventListener("click", (e) => {
-      if (!isTouch.matches || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      if (boulder.classList.contains("pressed")) return e.preventDefault();
-      e.preventDefault();
-      boulder.classList.add("pressed");
-      setTimeout(() => (window.location.href = boulder.getAttribute("href")), PRESS_MS);
-    });
-  });
-
-  // Coming back via the browser's back button can restore the page as it was left: drop the pressed state.
-  window.addEventListener("pageshow", () => boulders.forEach((b) => b.classList.remove("pressed")));
-}
+// the copy-email toast and contact form (contact pages), the topos list (topos pages), the map pane (home pages).
 
 const toast = document.querySelector(".toast");
 let toastTimer;
@@ -75,17 +30,20 @@ async function copyText(text) {
 }
 
 // Copy-email button: copies the address and confirms with a toast.
-document.querySelectorAll("button.email").forEach((button) => {
-  button.addEventListener("click", async () => {
-    await copyText(button.dataset.email);
-    showToast(button.dataset.copied || "Copied");
+function initEmailButtons(root) {
+  root.querySelectorAll("button.email").forEach((button) => {
+    button.addEventListener("click", async () => {
+      await copyText(button.dataset.email);
+      showToast(button.dataset.copied || "Copied");
+    });
   });
-});
+}
+initEmailButtons(document);
 
 // Contact form: client-side validation, honeypot, minimum delay, then POST to Web3Forms.
-const contactForm = document.getElementById("contact-form");
-
-if (contactForm) {
+function initContactForm(root) {
+  const contactForm = root.querySelector("#contact-form");
+  if (!contactForm) return;
   const ENDPOINT = "https://api.web3forms.com/submit";
   const MIN_DELAY_MS = 3000;
   const MESSAGE_MIN = 10;
@@ -93,13 +51,13 @@ if (contactForm) {
   const d = contactForm.dataset;
   const mountedAt = Date.now();
   const submitBtn = contactForm.querySelector("button[type=submit]");
-  const submitErr = document.getElementById("contact-submit-err");
-  const success = document.getElementById("contact-success");
+  const submitErr = root.querySelector("#contact-submit-err");
+  const success = root.querySelector("#contact-success");
   const fields = ["name", "email", "message"];
 
   const setError = (field, text) => {
-    const input = document.getElementById("contact-" + field);
-    const out = document.getElementById("contact-" + field + "-err");
+    const input = root.querySelector("#contact-" + field);
+    const out = root.querySelector("#contact-" + field + "-err");
     out.textContent = text || "";
     input.setAttribute("aria-invalid", text ? "true" : "false");
     if (text) input.setAttribute("aria-describedby", out.id);
@@ -149,30 +107,44 @@ if (contactForm) {
     }
   });
 }
+initContactForm(document);
+
+// Replace a container's content with a single status paragraph.
+function setStatus(container, className, text) {
+  const p = document.createElement("p");
+  p.className = className;
+  p.textContent = text;
+  container.replaceChildren(p);
+}
+
+// topos.json is fetched once, even when the Topos pane is opened several times.
+let toposRequest;
+function loadTopos() {
+  toposRequest ||= fetch("/topos/topos.json")
+    .then((response) => {
+      if (!response.ok) throw new Error(response.statusText);
+      return response.json();
+    })
+    .catch((error) => {
+      toposRequest = null; // allow a retry on the next open
+      throw error;
+    });
+  return toposRequest;
+}
 
 // Topos page: render download cards from /topos/topos.json, grouped by sector.
-const toposList = document.getElementById("topos-list");
-
-if (toposList) {
+function initTopos(root) {
+  const toposList = root.querySelector("#topos-list");
+  if (!toposList) return;
   const lang = document.documentElement.lang;
   const emptyMessage = toposList.dataset.empty;
   const errorMessage = toposList.dataset.error;
   const downloadLabel = toposList.dataset.download;
   const dateFormat = new Intl.DateTimeFormat(lang, { year: "numeric", month: "long", timeZone: "UTC" });
 
-  const showMessage = (text) => {
-    toposList.innerHTML = "";
-    const p = document.createElement("p");
-    p.className = "empty";
-    p.textContent = text;
-    toposList.appendChild(p);
-  };
+  const showMessage = (text) => setStatus(toposList, "empty", text);
 
-  fetch("/topos/topos.json")
-    .then((response) => {
-      if (!response.ok) throw new Error(response.statusText);
-      return response.json();
-    })
+  loadTopos()
     .then((topos) => {
       if (!topos.length) return showMessage(emptyMessage);
 
@@ -210,7 +182,7 @@ if (toposList) {
           const info = document.createElement("div");
           const name = document.createElement("h3");
           name.className = "topo-name";
-          name.textContent = topo.name;
+          name.textContent = (lang.startsWith("en") && topo.name_en) || topo.name;
           info.appendChild(name);
 
           const meta = document.createElement("p");
@@ -226,8 +198,15 @@ if (toposList) {
 
           const link = document.createElement("a");
           link.className = "btn";
-          link.href = "/topos/files/" + encodeURIComponent(topo.file);
-          link.setAttribute("download", "");
+          if (/^https?:\/\//i.test(topo.file)) {
+            // External file (e.g. Google Drive): open it in a new tab.
+            link.href = topo.file;
+            link.target = "_blank";
+            link.rel = "noopener";
+          } else {
+            link.href = "/topos/files/" + encodeURIComponent(topo.file);
+            link.setAttribute("download", "");
+          }
           link.textContent = downloadLabel;
           row.appendChild(link);
 
@@ -237,4 +216,107 @@ if (toposList) {
       }
     })
     .catch(() => showMessage(errorMessage));
+}
+initTopos(document);
+
+// Home map: a click on a boulder opens its page in the side pane instead of navigating. The boulders stay real links,
+// so without JavaScript (or with a modifier key / middle click) they just open the page. The address gets a #hash
+// (/#topos) so the open pane survives a reload, can be shared, and the browser's back button closes it.
+{
+  const pane = document.getElementById("pane");
+  const boulders = [...document.querySelectorAll("a.boulder")];
+  if (pane && boulders.length) {
+    const body = document.getElementById("pane-body");
+    const closeButton = pane.querySelector(".pane-close");
+    const maps = document.querySelectorAll(".boulders svg");
+    const cache = new Map();
+    const slugOf = (href) => new URL(href, location.href).pathname.split("/").filter(Boolean).pop();
+    // Each boulder is drawn twice (landscape and phone layout); only one is visible, the other is display: none.
+    const findBoulder = (slug) => {
+      const copies = boulders.filter((b) => b.dataset.slug === slug);
+      return copies.find((b) => b.getClientRects().length) || copies[0];
+    };
+    let current = null;
+    let requestId = 0;
+
+    boulders.forEach((b) => (b.dataset.slug = slugOf(b.getAttribute("href"))));
+
+    // iOS Safari only applies :active (the pressed look) when the element has a touch listener.
+    boulders.forEach((b) => b.addEventListener("touchstart", () => {}, { passive: true }));
+
+    const message = (text) => setStatus(body, "pane-status", text);
+
+    async function pageContent(href) {
+      if (!cache.has(href)) {
+        const response = await fetch(href);
+        if (!response.ok) throw new Error(response.statusText);
+        const doc = new DOMParser().parseFromString(await response.text(), "text/html");
+        const main = doc.querySelector("main.page");
+        if (!main) throw new Error("no content");
+        cache.set(href, main.innerHTML);
+      }
+      return cache.get(href);
+    }
+
+    async function show(slug) {
+      const boulder = slug && findBoulder(slug);
+      const id = ++requestId;
+      boulders.forEach((b) => b.classList.toggle("open", b.dataset.slug === slug && !!boulder));
+      if (!boulder) {
+        const hadFocus = pane.contains(document.activeElement);
+        pane.classList.remove("open");
+        document.body.classList.remove("pane-open");
+        pane.setAttribute("aria-hidden", "true");
+        if (hadFocus && current) current.focus({ preventScroll: true });
+        current = null;
+        return;
+      }
+      const wasOpen = pane.classList.contains("open");
+      current = boulder;
+      pane.classList.add("open");
+      document.body.classList.add("pane-open");
+      pane.setAttribute("aria-hidden", "false");
+      if (!wasOpen) closeButton.focus({ preventScroll: true });
+      const href = boulder.getAttribute("href");
+      if (!cache.has(href)) message(pane.dataset.loading);
+      try {
+        const html = await pageContent(href);
+        if (id !== requestId) return; // a newer click took over
+        body.innerHTML = html;
+        pane.scrollTop = 0;
+        initEmailButtons(body);
+        initContactForm(body);
+        initTopos(body);
+      } catch {
+        if (id === requestId) message(pane.dataset.error);
+      }
+    }
+
+    const fromHash = () => show(decodeURIComponent(location.hash.slice(1)));
+    const close = () => {
+      if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+      show(null);
+    };
+
+    boulders.forEach((boulder) => {
+      boulder.addEventListener("click", (e) => {
+        if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+        e.preventDefault();
+        const slug = boulder.dataset.slug;
+        if (location.hash.slice(1) !== slug) history.pushState(null, "", "#" + slug);
+        show(slug);
+      });
+    });
+    closeButton.addEventListener("click", close);
+    maps.forEach((map) =>
+      map.addEventListener("click", (e) => {
+        if (pane.classList.contains("open") && !e.target.closest("a.boulder")) close();
+      })
+    );
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && pane.classList.contains("open")) close();
+    });
+    window.addEventListener("popstate", fromHash); // also fires for hash edits and back/forward
+    if (location.hash.length > 1) fromHash();
+  }
 }

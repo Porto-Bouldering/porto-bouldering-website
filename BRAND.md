@@ -82,7 +82,7 @@ Other lettering seen in the brand:
 
 - **Line art:** black ink, thick confident outlines, flat fills, very little shading. Playful and cartoonish.
 - **Recurring scenes:** the ghost at a Porto bus stop, the ghost on a boulder with a small house on top ("Ghost House"), the ghost carrying a crash pad.
-- **Topo-map style** (the website's home page is a boulder map in this style):
+- **Topo-map style** (the website's home page is a map of Lavadores with the menu laid out as boulders in this style):
   - Boulders are solid flat shapes with flat sides and rounded corners, separated by thin gaps.
   - Problems are numbered, with small arrows pointing to their start.
   - Sectors are labelled in condensed capitals (for example `SECTOR CORVO`).
@@ -113,4 +113,6 @@ Other lettering seen in the brand:
 | `assets/favicon.ico`, `assets/favicon-16.png`, `assets/favicon-32.png` | Browser tab icons (ghost only, transparent background) |
 | `assets/apple-touch-icon.png` | Home-screen icon for iPhone/iPad (ghost on Creme `#F1E3C8`) |
 
-Generated files: `node tools/gen-boulders.js` rebuilds the boulder map in `index.html` and `en/index.html`; `node tools/gen-contours.js` rebuilds the two contour images.
+Generated files: `node tools/gen-map.js` rebuilds the Lavadores map (coast, rock platforms and road from `tools/lavadores-geo.json`, boulders and labels) in `index.html` and `en/index.html`; `node tools/gen-contours.js` rebuilds the two contour images.
+
+Map credit: the Lavadores coastline, rock platforms and road are traced from OpenStreetMap data, (c) OpenStreetMap contributors (ODbL). Keep that credit if the map is published.
