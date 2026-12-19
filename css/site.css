@@ -17,7 +17,8 @@
   --accent: #d9d9d9;
   --on-accent: #000;
   --error: #ff8a7a;
-  --deco: #3a3a3a;
+  --lift: 1.125px; /* how far a boulder rises on hover; its shadow slides out 3x that */
+  --pane-w: min(34rem, 100%);
   --font: "Nunito Sans", "Avenir Next", Avenir, "Helvetica Neue", Arial, sans-serif;
   --nav-h: 4.25rem;
   --gutter: clamp(1.25rem, 5vw, 3rem);
@@ -637,10 +638,14 @@ body.home-page .footer {
   }
 }
 
-.boulder .rock {
+.boulder .rock,
+.boulder .shadow {
   stroke: var(--accent);
   stroke-width: 2.5;
   stroke-linejoin: round;
+}
+
+.boulder .rock {
   transform-box: fill-box;
   transform-origin: center;
   transition: fill 0.25s ease, transform 0.25s ease;
@@ -682,9 +687,6 @@ body.home-page .footer {
 /* Relief on hover: the rock turns to light stone and a dark block slides out beneath it, like a raised step. */
 .boulder .shadow {
   fill: #262626;
-  stroke: var(--accent);
-  stroke-width: 2.5;
-  stroke-linejoin: round;
   opacity: 0;
   transition: opacity 0.2s ease, transform 0.25s ease;
 }
@@ -699,7 +701,7 @@ body.home-page .footer {
 
 a.boulder:is(:active, .open) .rockbase,
 a.boulder:focus-visible .rockbase {
-  transform: translate(-1.125px, -1.125px);
+  transform: translate(calc(var(--lift) * -1), calc(var(--lift) * -1));
 }
 
 /* Touch screens have no real hover (a tap leaves :hover stuck), so they get the relief while pressed instead
@@ -707,12 +709,12 @@ a.boulder:focus-visible .rockbase {
 a.boulder:is(:active, .open) .shadow,
 a.boulder:focus-visible .shadow {
   opacity: 1;
-  transform: translate(3.375px, 3.375px);
+  transform: translate(calc(var(--lift) * 3), calc(var(--lift) * 3));
 }
 
 a.boulder:is(:active, .open) .rock {
   fill: var(--accent);
-  transform: translate(-1.125px, -1.125px);
+  transform: translate(calc(var(--lift) * -1), calc(var(--lift) * -1));
 }
 
 a.boulder:focus-visible .rock {
@@ -731,16 +733,16 @@ a.boulder:is(:active, .open) .dot {
 @media (hover: hover) {
   a.boulder:hover .shadow {
     opacity: 1;
-    transform: translate(3.375px, 3.375px);
+    transform: translate(calc(var(--lift) * 3), calc(var(--lift) * 3));
   }
 
   a.boulder:hover .rockbase {
-    transform: translate(-1.125px, -1.125px);
+    transform: translate(calc(var(--lift) * -1), calc(var(--lift) * -1));
   }
 
   a.boulder:hover .rock {
     fill: var(--accent);
-    transform: translate(-1.125px, -1.125px);
+    transform: translate(calc(var(--lift) * -1), calc(var(--lift) * -1));
   }
 
   a.boulder:hover .leader {
@@ -771,7 +773,7 @@ a.boulder:is(:active, .open) .dot {
   right: 0;
   bottom: 0;
   z-index: 15;
-  width: min(34rem, 100%);
+  width: var(--pane-w);
   overflow-y: auto;
   overscroll-behavior: contain;
   background: var(--bg);
@@ -825,7 +827,7 @@ a.boulder:is(:active, .open) .dot {
 
   body.pane-open .explore,
   body.pane-open .footer {
-    padding-right: min(34rem, 100%);
+    padding-right: var(--pane-w);
   }
 }
 

@@ -104,12 +104,13 @@ function boulderSvg(L, id, labels, i) {
   const c = cen(r.ctrl), A = rayHit(c, d, r.poly), P = [A[0] + d[0] * r.dist, A[1] + d[1] * r.dist];
   const E = stopAtBox(A, P, r.ang, w, r.fs, longSub);
   const f = (v) => v.map(n => n.toFixed(0)).join(",");
+  const path = smooth(r.ctrl);
   const tag = href ? "a" : "g";
   const attrs = href ? 'class="boulder" href="' + href + '" aria-label="' + name + '"' : 'class="boulder soon" role="img" aria-label="' + name + (sub ? " (" + sub + ")" : "") + '"';
   return '        <' + tag + " " + attrs + ' style="--i:' + i + '">\n'
-    + (href ? '          <path class="shadow" d="' + smooth(r.ctrl) + '"/>\n' : "")
-    + (href ? '          <path class="rockbase" d="' + smooth(r.ctrl) + '"/>\n' : "")
-    + '          <path class="rock" fill="url(#hatch-' + id + ')" d="' + smooth(r.ctrl) + '"/>\n'
+    + (href ? '          <path class="shadow" d="' + path + '"/>\n' : "")
+    + (href ? '          <path class="rockbase" d="' + path + '"/>\n' : "")
+    + '          <path class="rock" fill="url(#hatch-' + id + ')" d="' + path + '"/>\n'
     + '          <path class="leader" d="M' + f(A) + " L" + f(E) + '"/>\n'
     + '          <circle class="dot" cx="' + A[0].toFixed(0) + '" cy="' + A[1].toFixed(0) + '" r="5"/>\n'
     + '          <g transform="translate(' + f(P) + ") rotate(" + r.ang + ')">\n'

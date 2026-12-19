@@ -109,6 +109,29 @@ function initContactForm(root) {
 }
 initContactForm(document);
 
+// Replace a container's content with a single status paragraph.
+function setStatus(container, className, text) {
+  const p = document.createElement("p");
+  p.className = className;
+  p.textContent = text;
+  container.replaceChildren(p);
+}
+
+// topos.json is fetched once, even when the Topos pane is opened several times.
+let toposRequest;
+function loadTopos() {
+  toposRequest ||= fetch("/topos/topos.json")
+    .then((response) => {
+      if (!response.ok) throw new Error(response.statusText);
+      return response.json();
+    })
+    .catch((error) => {
+      toposRequest = null; // allow a retry on the next open
+      throw error;
+    });
+  return toposRequest;
+}
+
 // Topos page: render download cards from /topos/topos.json, grouped by sector.
 function initTopos(root) {
   const toposList = root.querySelector("#topos-list");
@@ -119,19 +142,9 @@ function initTopos(root) {
   const downloadLabel = toposList.dataset.download;
   const dateFormat = new Intl.DateTimeFormat(lang, { year: "numeric", month: "long", timeZone: "UTC" });
 
-  const showMessage = (text) => {
-    toposList.innerHTML = "";
-    const p = document.createElement("p");
-    p.className = "empty";
-    p.textContent = text;
-    toposList.appendChild(p);
-  };
+  const showMessage = (text) => setStatus(toposList, "empty", text);
 
-  fetch("/topos/topos.json")
-    .then((response) => {
-      if (!response.ok) throw new Error(response.statusText);
-      return response.json();
-    })
+  loadTopos()
     .then((topos) => {
       if (!topos.length) return showMessage(emptyMessage);
 
@@ -220,22 +233,18 @@ initTopos(document);
     const slugOf = (href) => new URL(href, location.href).pathname.split("/").filter(Boolean).pop();
     // Each boulder is drawn twice (landscape and phone layout); only one is visible, the other is display: none.
     const findBoulder = (slug) => {
-      const copies = boulders.filter((b) => slugOf(b.getAttribute("href")) === slug);
+      const copies = boulders.filter((b) => b.dataset.slug === slug);
       return copies.find((b) => b.getClientRects().length) || copies[0];
     };
     let current = null;
     let requestId = 0;
 
+    boulders.forEach((b) => (b.dataset.slug = slugOf(b.getAttribute("href"))));
+
     // iOS Safari only applies :active (the pressed look) when the element has a touch listener.
     boulders.forEach((b) => b.addEventListener("touchstart", () => {}, { passive: true }));
 
-    const message = (text) => {
-      body.innerHTML = "";
-      const p = document.createElement("p");
-      p.className = "pane-status";
-      p.textContent = text;
-      body.appendChild(p);
-    };
+    const message = (text) => setStatus(body, "pane-status", text);
 
     async function pageContent(href) {
       if (!cache.has(href)) {
@@ -252,8 +261,7 @@ initTopos(document);
     async function show(slug) {
       const boulder = slug && findBoulder(slug);
       const id = ++requestId;
-      const open = boulder && slugOf(boulder.getAttribute("href"));
-      boulders.forEach((b) => b.classList.toggle("open", slugOf(b.getAttribute("href")) === open));
+      boulders.forEach((b) => b.classList.toggle("open", b.dataset.slug === slug && !!boulder));
       if (!boulder) {
         const hadFocus = pane.contains(document.activeElement);
         pane.classList.remove("open");
@@ -294,7 +302,7 @@ initTopos(document);
       boulder.addEventListener("click", (e) => {
         if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
         e.preventDefault();
-        const slug = slugOf(boulder.getAttribute("href"));
+        const slug = boulder.dataset.slug;
         if (location.hash.slice(1) !== slug) history.pushState(null, "", "#" + slug);
         show(slug);
       });
