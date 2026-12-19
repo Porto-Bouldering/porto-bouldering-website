@@ -302,6 +302,9 @@ h2 {
 }
 
 @media (max-width: 36rem) {
+  .footer > span:first-child {
+    display: none;
+  }
   .topo,
   .topo:not(:has(.topo-thumb)) {
     grid-template-columns: 1fr;
