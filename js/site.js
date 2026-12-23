@@ -143,6 +143,8 @@ function initTopos(root) {
   const dateFormat = new Intl.DateTimeFormat(lang, { year: "numeric", month: "long", timeZone: "UTC" });
 
   const showMessage = (text) => setStatus(toposList, "empty", text);
+  // On English pages a field like "file_en" wins over "file" when it is set.
+  const pick = (topo, key) => (lang.startsWith("en") && topo[key + "_en"]) || topo[key];
 
   loadTopos()
     .then((topos) => {
@@ -170,10 +172,11 @@ function initTopos(root) {
           row.className = "topo";
 
           // Optional first-page preview: add "thumb": "name.jpg" in topos.json.
-          if (topo.thumb) {
+          const thumbFile = pick(topo, "thumb");
+          if (thumbFile) {
             const thumb = document.createElement("img");
             thumb.className = "topo-thumb";
-            thumb.src = "/topos/files/" + encodeURIComponent(topo.thumb);
+            thumb.src = "/topos/files/" + encodeURIComponent(thumbFile);
             thumb.alt = "";
             thumb.loading = "lazy";
             row.appendChild(thumb);
@@ -182,12 +185,12 @@ function initTopos(root) {
           const info = document.createElement("div");
           const name = document.createElement("h3");
           name.className = "topo-name";
-          name.textContent = (lang.startsWith("en") && topo.name_en) || topo.name;
+          name.textContent = pick(topo, "name");
           info.appendChild(name);
 
           const meta = document.createElement("p");
           meta.className = "topo-meta";
-          for (const value of [topo.date && dateFormat.format(new Date(topo.date)), topo.size]) {
+          for (const value of [topo.date && dateFormat.format(new Date(topo.date)), pick(topo, "size")]) {
             if (!value) continue;
             const item = document.createElement("span");
             item.textContent = value;
@@ -198,13 +201,14 @@ function initTopos(root) {
 
           const link = document.createElement("a");
           link.className = "btn";
-          if (/^https?:\/\//i.test(topo.file)) {
+          const file = pick(topo, "file");
+          if (/^https?:\/\//i.test(file)) {
             // External file (e.g. Google Drive): open it in a new tab.
-            link.href = topo.file;
+            link.href = file;
             link.target = "_blank";
             link.rel = "noopener";
           } else {
-            link.href = "/topos/files/" + encodeURIComponent(topo.file);
+            link.href = "/topos/files/" + encodeURIComponent(file);
             link.setAttribute("download", "");
           }
           link.textContent = downloadLabel;
