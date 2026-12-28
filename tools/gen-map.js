@@ -45,7 +45,7 @@ const LAYOUTS = {
   ] },
 };
 const LABELS = {
-  "index.html": [["Missão", "/sobre/", ""], ["Topos", "/topos/", ""], ["Blog", 0, "Brevemente"], ["Galeria", 0, "Brevemente"], ["Contacta-nos", "/contactos/", ""]],
+  "index.html": [["Missão", "/sobre/", ""], ["Croquis", "/topos/", ""], ["Blog", 0, "Brevemente"], ["Galeria", 0, "Brevemente"], ["Contacta-nos", "/contactos/", ""]],
   "en/index.html": [["Mission", "/en/about/", ""], ["Topos", "/en/topos/", ""], ["Blog", 0, "Coming soon"], ["Gallery", 0, "Coming soon"], ["Contact us", "/en/contact/", ""]],
 };
 const TEXT = {
